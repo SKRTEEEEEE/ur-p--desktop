@@ -13,7 +13,6 @@ import { Toaster } from 'sonner'
 import { useTheme } from '@/hooks/use-theme'
 import { useUIStore } from '@/store/ui-store'
 import { useMainWindowEventListeners } from '@/hooks/useMainWindowEventListeners'
-import { cn } from '@/lib/utils'
 
 /**
  * Layout sizing configuration for resizable panels.
@@ -38,64 +37,116 @@ export function MainWindow() {
   // Set up global event listeners (keyboard shortcuts, etc.)
   useMainWindowEventListeners()
 
+  // Mock stats for footer
+  const sessionCount = 5
+  const predictionCount = 3
+  const eventCount = 7
+
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden rounded-xl bg-background">
+    <div
+      data-testid="main-window-container"
+      className="dark flex h-screen w-full flex-col overflow-hidden rounded-xl bg-background"
+    >
       <TitleBar />
 
       <div className="flex flex-1 overflow-hidden">
-        <ResizablePanelGroup direction="horizontal">
-          <ResizablePanel
-            defaultSize={LAYOUT.leftSidebar.default}
-            minSize={LAYOUT.leftSidebar.min}
-            maxSize={LAYOUT.leftSidebar.max}
-            className={cn(!leftSidebarVisible && 'hidden')}
-          >
-            <LeftSideBar />
-          </ResizablePanel>
+        <ResizablePanelGroup
+          data-testid="resizable-panel-group"
+          data-direction="horizontal"
+          direction="horizontal"
+        >
+          {leftSidebarVisible && (
+            <>
+              <ResizablePanel
+                data-testid="left-sidebar-panel"
+                data-min-size={LAYOUT.leftSidebar.min}
+                data-max-size={LAYOUT.leftSidebar.max}
+                data-default-size={LAYOUT.leftSidebar.default}
+                defaultSize={LAYOUT.leftSidebar.default}
+                minSize={LAYOUT.leftSidebar.min}
+                maxSize={LAYOUT.leftSidebar.max}
+              >
+                <LeftSideBar />
+              </ResizablePanel>
 
-          <ResizableHandle className={cn(!leftSidebarVisible && 'hidden')} />
+              <ResizableHandle data-testid="resize-handle" />
+            </>
+          )}
 
           <ResizablePanel
+            data-testid="main-content-panel"
+            data-min-size={LAYOUT.main.min}
             defaultSize={MAIN_CONTENT_DEFAULT}
             minSize={LAYOUT.main.min}
+            className="flex-1"
           >
             <MainWindowContent />
           </ResizablePanel>
 
-          <ResizableHandle className={cn(!rightSidebarVisible && 'hidden')} />
+          {rightSidebarVisible && (
+            <>
+              <ResizableHandle data-testid="resize-handle" />
 
-          <ResizablePanel
-            defaultSize={LAYOUT.rightSidebar.default}
-            minSize={LAYOUT.rightSidebar.min}
-            maxSize={LAYOUT.rightSidebar.max}
-            className={cn(!rightSidebarVisible && 'hidden')}
-          >
-            <RightSideBar />
-          </ResizablePanel>
+              <ResizablePanel
+                data-testid="right-sidebar-panel"
+                data-min-size={LAYOUT.rightSidebar.min}
+                data-max-size={LAYOUT.rightSidebar.max}
+                data-default-size={LAYOUT.rightSidebar.default}
+                defaultSize={LAYOUT.rightSidebar.default}
+                minSize={LAYOUT.rightSidebar.min}
+                maxSize={LAYOUT.rightSidebar.max}
+              >
+                <RightSideBar />
+              </ResizablePanel>
+            </>
+          )}
         </ResizablePanelGroup>
       </div>
+
+      {/* Footer with stats */}
+      <footer
+        role="contentinfo"
+        className="flex items-center justify-between border-t bg-background px-4 py-2 text-sm text-muted-foreground"
+      >
+        <div className="flex items-center gap-4">
+          <span>{sessionCount} sesiones</span>
+          <span>•</span>
+          <span>{predictionCount} predicciones</span>
+          <span>•</span>
+          <span>{eventCount} eventos</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div
+            data-testid="live-activity-indicator"
+            className="h-2 w-2 animate-pulse rounded-full bg-green-500"
+          />
+          <span className="text-xs">Live</span>
+        </div>
+      </footer>
 
       {/* Global UI Components (hidden until triggered) */}
       <CommandPalette />
       <PreferencesDialog />
-      <Toaster
-        position="bottom-right"
-        theme={
-          theme === 'dark' ? 'dark' : theme === 'light' ? 'light' : 'system'
-        }
-        className="toaster group"
-        toastOptions={{
-          classNames: {
-            toast:
-              'group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg',
-            description: 'group-[.toast]:text-muted-foreground',
-            actionButton:
-              'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground',
-            cancelButton:
-              'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground',
-          },
-        }}
-      />
+      <div data-testid="sonner-toaster">
+        <Toaster
+          position="bottom-right"
+          theme={
+            theme === 'dark' ? 'dark' : theme === 'light' ? 'light' : 'system'
+          }
+          className="toaster group"
+          toastOptions={{
+            classNames: {
+              toast:
+                'group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg',
+              description: 'group-[.toast]:text-muted-foreground',
+              actionButton:
+                'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground',
+              cancelButton:
+                'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground',
+            },
+          }}
+        />
+      </div>
     </div>
   )
 }

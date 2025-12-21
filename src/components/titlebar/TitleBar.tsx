@@ -47,7 +47,8 @@ export function TitleBar({ className, title, forcePlatform }: TitleBarProps) {
   // Windows: controls on the right
   if (platform === 'windows') {
     return (
-      <div
+      <header
+        role="banner"
         data-tauri-drag-region
         className={cn(
           'relative flex h-8 w-full shrink-0 items-center justify-between border-b bg-background',
@@ -67,13 +68,14 @@ export function TitleBar({ className, title, forcePlatform }: TitleBarProps) {
           <TitleBarRightActions />
           <WindowsWindowControls />
         </div>
-      </div>
+      </header>
     )
   }
 
   // macOS (default): traffic lights on the left
   return (
-    <div
+    <header
+      role="banner"
       data-tauri-drag-region
       className={cn(
         'relative flex h-8 w-full shrink-0 items-center justify-between border-b bg-background',
@@ -93,6 +95,6 @@ export function TitleBar({ className, title, forcePlatform }: TitleBarProps) {
       <div className="flex items-center pr-2">
         <TitleBarRightActions />
       </div>
-    </div>
+    </header>
   )
 }
