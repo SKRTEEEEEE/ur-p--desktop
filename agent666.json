@@ -10,5 +10,6 @@
     "branchTarget": "both",
     "list": [],
     "recursive": false
-  }
+  },
+  "taskIdSession": true
 }

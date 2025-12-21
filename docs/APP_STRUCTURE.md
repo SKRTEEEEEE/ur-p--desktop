@@ -202,7 +202,6 @@ ur-p/
    - Tauri automáticamente añade el sufijo de arquitectura (ej: `-x86_64-pc-windows-msvc.exe`)
    - El binario debe existir con ese sufijo antes del build
 
-
 ## Referencias
 
 - **Documentación completa**: `docs/developer/README.md`

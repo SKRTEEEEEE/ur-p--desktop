@@ -7,11 +7,13 @@
 Antes de ejecutar los dev checks, asegúrate de que:
 
 1. **Binario del sidecar existe** en la nueva ubicación:
+
    ```bash
    ls ../../services/sidecar/cmd/urp-sidecar/test-urp-sidecar.exe
    ```
-   
+
    Si no existe, compílalo:
+
    ```bash
    cd ../../services/sidecar
    go build -o cmd/urp-sidecar/test-urp-sidecar.exe ./cmd/urp-sidecar
@@ -29,6 +31,7 @@ npm run tauri:dev
 ```
 
 **Resultado esperado**:
+
 - La aplicación se inicia sin errores
 - En la consola Rust (ventana de terminal), deberías ver:
   ```
@@ -36,20 +39,23 @@ npm run tauri:dev
   ```
 
 **Si falla**:
+
 - Verifica que el binario del sidecar existe (ver pre-requisitos)
 - Revisa la ruta en `src-tauri/src/commands/sidecar.rs` (debe ser `services/sidecar/...`)
 
 ### ✅ Dev Check #2: Probar comunicación ping → pong
 
 1. **Añade el botón de prueba temporalmente** a `src/App.tsx`:
+
    ```typescript
    import { SidecarPingButton } from './components/SidecarPingButton'
-   
+
    // Dentro del componente App, añade:
    <SidecarPingButton />
    ```
 
 2. **Ejecuta la app**:
+
    ```bash
    npm run tauri:dev
    ```
@@ -57,10 +63,12 @@ npm run tauri:dev
 3. **Click en "Sidecar Ping"**
 
 **Resultado esperado**:
+
 - El botón muestra estado de carga brevemente
 - Aparece el mensaje: **"Sidecar response: pong"** (verde)
 
 **Si falla**:
+
 - Abre las DevTools (F12) y revisa errores en la consola
 - Verifica que el sidecar se inició correctamente (Dev Check #1)
 - Revisa logs del sidecar en la terminal de Rust
@@ -70,11 +78,13 @@ npm run tauri:dev
 Con la app ejecutándose, el sidecar debería estar procesando peticiones.
 
 **Logs esperados** (en la consola Rust):
+
 ```
 [INFO] Sidecar process spawned with PID: 12345
 ```
 
 Al hacer click en "Sidecar Ping", NO deberías ver errores como:
+
 ```
 [ERROR] Failed to write to sidecar stdin
 [ERROR] Failed to read from sidecar stdout
@@ -89,6 +99,7 @@ npm run test:run
 ```
 
 **Resultado esperado**:
+
 ```
 ✓ src/lib/sidecar/sidecar-client.test.ts (5 tests)
 ✓ src/lib/sidecar/sidecar-integration.test.ts (14 tests)
@@ -107,6 +118,7 @@ npm run check:all
 ```
 
 **Resultado esperado**:
+
 - ✅ typecheck
 - ✅ lint
 - ✅ ast:lint
@@ -123,6 +135,7 @@ npm run check:all
 **Causa**: El binario no está compilado o está en la ubicación incorrecta.
 
 **Solución**:
+
 ```bash
 cd ../../services/sidecar
 go build -o cmd/urp-sidecar/test-urp-sidecar.exe ./cmd/urp-sidecar
@@ -133,6 +146,7 @@ go build -o cmd/urp-sidecar/test-urp-sidecar.exe ./cmd/urp-sidecar
 **Causa**: Permisos de ejecución o antivirus bloqueando el binario.
 
 **Solución**:
+
 - Windows: Permitir el ejecutable en Windows Defender
 - Linux/Mac: `chmod +x ../../services/sidecar/cmd/urp-sidecar/test-urp-sidecar`
 
@@ -147,6 +161,7 @@ go build -o cmd/urp-sidecar/test-urp-sidecar.exe ./cmd/urp-sidecar
 **Causa**: El sidecar no está respondiendo o hay un timeout.
 
 **Solución**:
+
 1. Verifica que el sidecar se inició (Dev Check #1)
 2. Revisa logs en la consola Rust
 3. Reinicia la app con `npm run tauri:dev`

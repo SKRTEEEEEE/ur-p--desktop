@@ -37,11 +37,33 @@ export function SessionList({
   const { t } = useTranslation()
 
   // Store state with proper selectors (no destructuring)
-  const sessions = useSessionStore(state => state.getFilteredSessions())
+  const allSessions = useSessionStore(state => state.sessions)
+  const filters = useSessionStore(state => state.filters)
   const selectedSessionId = useSessionStore(state => state.selectedSessionId)
   const selectSession = useSessionStore(state => state.selectSession)
   const setSearchFilter = useSessionStore(state => state.setSearchFilter)
-  const sessionCount = useSessionStore(state => state.getSessionCount())
+  const sessionCount = allSessions.length
+
+  // Filter sessions locally
+  const sessions = allSessions.filter(s => {
+    // Apply search filter
+    if (filters.searchText) {
+      const search = filters.searchText.toLowerCase()
+      if (!s.title.toLowerCase().includes(search)) return false
+    }
+
+    // Apply status filter
+    if (filters.status && s.status !== filters.status) return false
+
+    // Apply Agent666 filter
+    if (
+      filters.hasAgent666Config !== undefined &&
+      s.hasAgent666Config !== filters.hasAgent666Config
+    )
+      return false
+
+    return true
+  })
 
   // Local search state for controlled input
   const [searchQuery, setSearchQuery] = useState('')
