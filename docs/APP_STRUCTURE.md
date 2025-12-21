@@ -202,36 +202,6 @@ ur-p/
    - Tauri automáticamente añade el sufijo de arquitectura (ej: `-x86_64-pc-windows-msvc.exe`)
    - El binario debe existir con ese sufijo antes del build
 
-## Tareas Completadas
-
-### ✅ #2.1 - Skeleton Tauri + React (b98e66d)
-
-- Comunicación IPC básica Tauri ↔ React
-- Comando `ping` → `pong`
-- Type-safe bindings con tauri-specta
-- Stack completo: React 19, Vite 7, Vitest 4, Tauri v2
-
-**Ver**: `docs/task/end/2-1-skeleton-tauri-react.md`
-
-### ✅ #2.2 - Sidecar Go Base (8b06f49)
-
-- Estructura base del sidecar en Go
-- Servidor JSON-RPC 2.0 sobre stdin/stdout
-- Método `ping` → `pong` como demostración
-- Tests unitarios e integración
-- **Ubicación inicial**: `urpolice/sidecar/` (antes del cambio)
-
-**Ver**: `docs/task/end/2-2-sidecar-go-base.md`
-
-### ✅ #2.3 - Integración Tauri ↔ Sidecar (0937308)
-
-- Spawn del proceso sidecar desde Tauri
-- Comunicación bidireccional JSON-RPC 2.0
-- Comando `sidecar_ping()` desde React
-- 71 tests pasando (TypeScript)
-- **Ubicación**: Migrado a `../../services/sidecar/`
-
-**Ver**: `docs/task/end/2-3-tauri-sidecar-integration.md`
 
 ## Referencias
 

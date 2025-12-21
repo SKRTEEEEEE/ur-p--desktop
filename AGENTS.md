@@ -8,7 +8,6 @@ ur-p desktop - Definitive Agent CLI controller. Desktop application for managing
 
 ### New Sessions
 
-- Read @docs/tasks.md for task management
 - Review `docs/developer/architecture-guide.md` for high-level patterns
 - Check `docs/developer/README.md` for the full documentation index
 - Check git status and project structure
