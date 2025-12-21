@@ -41,17 +41,17 @@ If you're not using Claude Code, update these files manually:
 
 ### Configuration Checklist
 
-| File                            | Fields to Update                                                               |
-| ------------------------------- | ------------------------------------------------------------------------------ |
-| `package.json`                  | `name`, `description`                                                          |
-| `src/index.html`                | `<title>` tag                                                                  |
-| `src-tauri/tauri.conf.json`     | `productName`, `identifier`, `windows[0].title`, bundle info, updater endpoint |
-| `src-tauri/Cargo.toml`          | `name`, `description`, `authors`                                               |
-| `.github/workflows/release.yml` | Workflow name, release name                                                    |
-| `AGENTS.md`                     | Overview section with app name/description                                     |
-| `README.md`                     | Replace template references with your app                                      |
-| `docs/SECURITY.md`              | Replace `YOUR_SECURITY_EMAIL` placeholder                                      |
-| `docs/CONTRIBUTING.md`          | Replace `YOUR_USERNAME/YOUR_REPO` placeholder                                  |
+| File                            | Fields to Update                                                               | Current Value                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `package.json`                  | `name`, `description`                                                          | `tauri-app`, (no description)                                      |
+| `index.html`                    | `<title>` tag                                                                  | `Tauri + React + Typescript`                                       |
+| `src-tauri/tauri.conf.json`     | `productName`, `identifier`, `windows[0].title`, bundle info, updater endpoint | `tauri-app`, `com.tauri-app.app`, `tauri-app`, `YOUR_USERNAME/YOUR_REPO` |
+| `src-tauri/Cargo.toml`          | `name`, `description`, `authors`                                               | `tauri-app`, `A Tauri App`, `you`                                  |
+| `.github/workflows/release.yml` | Workflow name, release name                                                    | `Release Tauri Template App`, `Tauri Template App`                 |
+| `AGENTS.md`                     | Overview section with app name/description                                     | `template with sensible defaults for building Tauri React apps`    |
+| `README.md`                     | Replace template references with your app                                      | `Tauri React Template`                                             |
+| `docs/SECURITY.md`              | Replace `YOUR_SECURITY_EMAIL` placeholder                                      | `YOUR_SECURITY_EMAIL`                                              |
+| `docs/CONTRIBUTING.md`          | Replace `YOUR_USERNAME/YOUR_REPO` placeholder                                  | `YOUR_USERNAME/YOUR_REPO`                                          |
 
 ### Identifier Format
 

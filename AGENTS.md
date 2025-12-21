@@ -2,7 +2,7 @@
 
 ## Overview
 
-This repository is a template with sensible defaults for building Tauri React apps.
+ur-p desktop - Definitive Agent CLI controller. Desktop application for managing AI agents.
 
 ## Core Rules
 

@@ -1,6 +1,6 @@
-# Tauri React Template
+# ur-p desktop
 
-A "batteries-included" template for building production-ready desktop applications with **Tauri v2**, **React**, and **TypeScript**. Designed with opinionated patterns that help both human developers and AI coding agents build well-architected apps from the start.
+Definitive Agent CLI controller. Desktop application for managing AI agents, built with **Tauri v2**, **React**, and **TypeScript**.
 
 ## Why This Template?
 
