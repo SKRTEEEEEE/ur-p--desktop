@@ -165,5 +165,18 @@
 
   "layout.footer.sessions": "{{count}} sessions",
   "layout.footer.predictions": "{{count}} predictions",
-  "layout.footer.events": "{{count}} events"
+  "layout.footer.events": "{{count}} events",
+
+  "header.logo": "URPolice",
+  "header.connection.connected": "Connected",
+  "header.connection.connecting": "Connecting...",
+  "header.connection.disconnected": "Disconnected",
+  "header.observing": "Observing: {{agent}}",
+  "header.settings": "Settings",
+
+  "statusBar.sessionsObserved": "{{count}} sessions observed",
+  "statusBar.predictionsToday": "{{count}} predictions today",
+  "statusBar.accuracy": "{{percent}}% accuracy",
+  "statusBar.docsLink": "Docs",
+  "statusBar.version": "v{{version}}"
 }

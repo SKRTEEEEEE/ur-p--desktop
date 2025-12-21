@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { render, type RenderOptions } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { I18nextProvider } from 'react-i18next'
 import i18n from '@/i18n/config'
@@ -58,7 +59,12 @@ const AllTheProviders = ({ children }: AllTheProvidersProps) => {
 const customRender = (
   ui: React.ReactElement,
   options?: Omit<RenderOptions, 'wrapper'>
-) => render(ui, { wrapper: AllTheProviders, ...options })
+) => {
+  return {
+    ...render(ui, { wrapper: AllTheProviders, ...options }),
+    user: userEvent.setup(),
+  }
+}
 
 export * from '@testing-library/react'
 export { customRender as render }
