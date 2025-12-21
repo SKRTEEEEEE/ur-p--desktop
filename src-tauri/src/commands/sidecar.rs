@@ -153,7 +153,7 @@ pub fn init_sidecar(app_handle: &tauri::AppHandle) -> Result<(), String> {
     }
 
     // Determine sidecar binary path
-    // In development: urpolice/sidecar/cmd/urp-sidecar/test-urp-sidecar
+    // In development: services/sidecar/cmd/urp-sidecar/test-urp-sidecar
     // In production: bundled resource (future implementation)
     let sidecar_path = if cfg!(debug_assertions) {
         // Development path - relative to workspace root
@@ -175,15 +175,24 @@ pub fn init_sidecar(app_handle: &tauri::AppHandle) -> Result<(), String> {
         let binary_name = "test-urp-sidecar";
 
         project_root
-            .join("urpolice")
+            .join("services")
             .join("sidecar")
             .join("cmd")
             .join("urp-sidecar")
             .join(binary_name)
     } else {
-        // Production: bundled sidecar binary
-        // TODO: Use tauri::api::path for resource resolution
-        return Err("Production sidecar bundling not implemented yet".into());
+        // Production: use bundled sidecar binary from resources
+        let resource_dir = app_handle
+            .path()
+            .resource_dir()
+            .map_err(|e| format!("Failed to get resource dir: {e}"))?;
+
+        #[cfg(target_os = "windows")]
+        let binary_name = "urp-sidecar.exe";
+        #[cfg(not(target_os = "windows"))]
+        let binary_name = "urp-sidecar";
+
+        resource_dir.join("binaries").join(binary_name)
     };
 
     // Verify sidecar binary exists

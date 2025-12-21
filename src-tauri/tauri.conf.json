@@ -50,6 +50,7 @@
     "shortDescription": "Definitive Agent CLI controller",
     "longDescription": "Definitive Agent CLI controller - Desktop application for managing AI agents.",
     "copyright": "Copyright © 2025 SKRTEEEEEE. All rights reserved.",
+    "externalBin": ["../../../services/sidecar/cmd/urp-sidecar/urp-sidecar"],
     "macOS": {
       "frameworks": [],
       "minimumSystemVersion": "10.15",

@@ -156,7 +156,11 @@ async updateQuickPaneShortcut(shortcut: string | null) : Promise<Result<null, st
 }
 },
 /**
- * Sends a ping to the sidecar via JSON-RPC and returns the response.
+ * Tauri command that sends a ping to the sidecar via JSON-RPC.
+ * 
+ * # Returns
+ * * `Ok(String)` - "pong" if sidecar responds successfully
+ * * `Err(String)` - Error message if sidecar not available or RPC fails
  */
 async sidecarPing() : Promise<Result<string, string>> {
     try {
