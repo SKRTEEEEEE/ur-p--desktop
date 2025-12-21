@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
 import { PredictionPanel } from '@/components/predictions'
 import { mockPredictions, mockContext } from '@/mocks/predictions'
 import { cn } from '@/lib/utils'
@@ -22,6 +22,7 @@ export function MainWindowContent({
   className,
 }: MainWindowContentProps) {
   const lastQuickPaneEntry = useUIStore(state => state.lastQuickPaneEntry)
+  const setLastQuickPaneEntry = useUIStore(state => state.setLastQuickPaneEntry)
   const selectedSessionId = useSessionStore(state => state.selectedSessionId)
   const selectedSession = useSessionStore(state => state.getSelectedSession())
   const [sessionPredictions, setSessionPredictions] = useState<Record<string, Prediction[]>>({})
@@ -57,6 +58,16 @@ export function MainWindowContent({
       // TODO: Fetch from backend
     }
   }, [selectedSessionId])
+
+  // Clear quick pane entry after showing it for 5 seconds
+  useEffect(() => {
+    if (lastQuickPaneEntry) {
+      const timer = setTimeout(() => {
+        setLastQuickPaneEntry('')
+      }, 5000)
+      return () => clearTimeout(timer)
+    }
+  }, [lastQuickPaneEntry, setLastQuickPaneEntry])
 
   if (children) {
     return (
