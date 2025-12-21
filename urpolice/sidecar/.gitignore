@@ -1,0 +1,11 @@
+# Binaries
+urp-sidecar
+urp-sidecar.exe
+test-urp-sidecar
+test-urp-sidecar.exe
+test-sidecar
+test-sidecar.exe
+
+# Test coverage
+*.out
+coverage.txt
