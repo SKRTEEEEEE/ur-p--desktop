@@ -16,7 +16,7 @@ Most Tauri starters give you a blank canvas. This template gives you a **working
 
 | Layer    | Technologies                                    |
 | -------- | ----------------------------------------------- |
-| Frontend | React 19, TypeScript, Vite 7                    |
+| Frontend | React 19, TypeScript, Vite 7, SWC               |
 | UI       | shadcn/ui v4, Tailwind CSS v4, Lucide React     |
 | State    | Zustand v5, TanStack Query v5                   |
 | Backend  | Tauri v2, Rust                                  |
