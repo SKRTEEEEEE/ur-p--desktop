@@ -52,11 +52,12 @@ export const PredictionCard = memo(function PredictionCard({
   const [isExpanded, setIsExpanded] = useState(
     !shouldCollapsePrediction(prediction.confidence)
   )
-  const [showScoreInput, setShowScoreInput] = useState(false)
-  const [scoreValue, setScoreValue] = useState('')
+  const [showScoreUI, setShowScoreUI] = useState(false)
+  const [scoreValue, setScoreValue] = useState(50)
   const [feedbackGiven, setFeedbackGiven] = useState(
     prediction.feedback !== undefined
   )
+  const [feedbackType, setFeedbackType] = useState<'up' | 'down' | null>(null)
 
   const shouldCollapse = shouldCollapsePrediction(prediction.confidence)
   const borderColor = getPredictionTypeColor(prediction.type)
@@ -65,23 +66,45 @@ export const PredictionCard = memo(function PredictionCard({
   const typeLabel = getPredictionTypeLabel(prediction.type)
 
   const handleThumbsUp = () => {
-    onFeedback?.(prediction.id, { isCorrect: true })
+    setFeedbackType('up')
+    // Suggest high score (70-90) for thumbs up
+    const suggestedScore = Math.floor(70 + Math.random() * 20)
+    setScoreValue(suggestedScore)
+    // Call callback immediately with suggested score
+    onFeedback?.(prediction.id, { isCorrect: true, score: suggestedScore })
     setFeedbackGiven(true)
+    setShowScoreUI(true)
   }
 
   const handleThumbsDown = () => {
-    onFeedback?.(prediction.id, { isCorrect: false })
+    setFeedbackType('down')
+    // Suggest low score (10-30) for thumbs down
+    const suggestedScore = Math.floor(10 + Math.random() * 20)
+    setScoreValue(suggestedScore)
+    // Call callback immediately with suggested score
+    onFeedback?.(prediction.id, { isCorrect: false, score: suggestedScore })
     setFeedbackGiven(true)
+    setShowScoreUI(true)
   }
 
-  const handleScoreSubmit = () => {
-    const score = parseInt(scoreValue, 10)
-    if (!isNaN(score) && score >= 0 && score <= 100) {
-      onFeedback?.(prediction.id, { score })
-      setFeedbackGiven(true)
-      setShowScoreInput(false)
-      setScoreValue('')
-    }
+  const handleScoreBarClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const percentage = Math.round((x / rect.width) * 100)
+    const clampedScore = Math.max(0, Math.min(100, percentage))
+    setScoreValue(clampedScore)
+  }
+
+  const handleConfirmFeedback = () => {
+    const isCorrect = feedbackType === 'up'
+    onFeedback?.(prediction.id, { isCorrect, score: scoreValue })
+    setFeedbackGiven(true)
+    setShowScoreUI(false)
+  }
+
+  const handleCancelFeedback = () => {
+    setShowScoreUI(false)
+    setFeedbackType(null)
   }
 
   const handleSendToAgent = () => {
@@ -162,7 +185,7 @@ export const PredictionCard = memo(function PredictionCard({
         )}
 
         {/* Feedback Buttons */}
-        {isExpanded && (
+        {isExpanded && !showScoreUI && (
           <div
             className="flex items-center gap-2"
             data-testid="feedback-buttons"
@@ -178,9 +201,12 @@ export const PredictionCard = memo(function PredictionCard({
                 }
                 onClick={handleThumbsUp}
                 disabled={feedbackGiven}
-                aria-label="Correct prediction"
+                aria-label="👍"
                 data-testid="thumbs-up-button"
-                className="h-8 w-8 p-0"
+                className={cn(
+                  'h-8 w-8 p-0',
+                  prediction.feedback?.isCorrect === true && 'opacity-100'
+                )}
               >
                 <ThumbsUp className="h-3.5 w-3.5" />
               </Button>
@@ -193,55 +219,16 @@ export const PredictionCard = memo(function PredictionCard({
                 }
                 onClick={handleThumbsDown}
                 disabled={feedbackGiven}
-                aria-label="Incorrect prediction"
+                aria-label="👎"
                 data-testid="thumbs-down-button"
-                className="h-8 w-8 p-0"
+                className={cn(
+                  'h-8 w-8 p-0',
+                  prediction.feedback?.isCorrect === false && 'opacity-100'
+                )}
               >
                 <ThumbsDown className="h-3.5 w-3.5" />
               </Button>
             </div>
-
-            {/* Score input toggle */}
-            {!showScoreInput && !feedbackGiven && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setShowScoreInput(true)}
-                data-testid="show-score-button"
-                className="text-xs"
-              >
-                0-100
-              </Button>
-            )}
-
-            {/* Score input */}
-            {showScoreInput && (
-              <div
-                className="flex items-center gap-1"
-                data-testid="score-input-container"
-              >
-                <Input
-                  type="number"
-                  min="0"
-                  max="100"
-                  value={scoreValue}
-                  onChange={e => setScoreValue(e.target.value)}
-                  placeholder="0-100"
-                  className="h-8 w-20 text-xs"
-                  data-testid="score-input"
-                  aria-label="Prediction score 0-100"
-                />
-                <Button
-                  size="sm"
-                  onClick={handleScoreSubmit}
-                  disabled={!scoreValue}
-                  data-testid="score-submit-button"
-                  className="h-8"
-                >
-                  ✓
-                </Button>
-              </div>
-            )}
 
             {/* Score display */}
             {prediction.feedback?.score !== undefined && (
@@ -266,6 +253,68 @@ export const PredictionCard = memo(function PredictionCard({
                 title="Próximamente: Enviar al AgentCLI"
               >
                 <Send className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Score Selection UI */}
+        {isExpanded && showScoreUI && (
+          <div className="space-y-3" data-testid="score-selection-ui">
+            <div className="text-sm text-muted-foreground">
+              {feedbackType === 'up'
+                ? 'Feedback positivo - Ajusta la puntuación:'
+                : 'Feedback negativo - Ajusta la puntuación:'}
+            </div>
+
+            {/* Score Bar - Click to select */}
+            <div
+              className="relative h-10 cursor-pointer rounded-lg border-2 border-muted bg-gradient-to-r from-red-500 via-yellow-500 to-green-500"
+              onClick={handleScoreBarClick}
+              data-testid="score-bar"
+              role="slider"
+              aria-label="Score selection bar"
+              aria-valuenow={scoreValue}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              {/* Score indicator */}
+              <div
+                className="absolute top-0 h-full w-1 bg-white shadow-lg transition-all"
+                style={{ left: `${scoreValue}%` }}
+                data-testid="score-indicator"
+              />
+            </div>
+
+            {/* Current score display */}
+            <div
+              className="text-center text-2xl font-bold"
+              data-testid="score-value"
+            >
+              {scoreValue}
+            </div>
+
+            {/* Confirm/Cancel buttons */}
+            <div
+              className="flex items-center gap-2"
+              data-testid="score-actions"
+            >
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleCancelFeedback}
+                className="flex-1"
+                data-testid="cancel-button"
+              >
+                Cancelar
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleConfirmFeedback}
+                className="flex-1"
+                data-testid="confirm-button"
+              >
+                Confirmar Feedback
               </Button>
             </div>
           </div>
