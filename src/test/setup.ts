@@ -31,6 +31,8 @@ vi.mock('@tauri-apps/plugin-updater', () => ({
 vi.mock('@/lib/tauri-bindings', () => ({
   commands: {
     greet: vi.fn().mockResolvedValue('Hello, test!'),
+    // TDD Green: ping command is now implemented in Rust
+    ping: vi.fn().mockResolvedValue({ status: 'ok', data: 'pong' }),
     loadPreferences: vi
       .fn()
       .mockResolvedValue({ status: 'ok', data: { theme: 'system' } }),

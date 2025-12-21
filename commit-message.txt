@@ -1,0 +1,27 @@
+feat(skeleton): implement basic ping/pong IPC communication
+
+Implement the foundational Tauri-React IPC bridge as the first step
+of the URPolice project. This establishes the basic communication
+pattern between the Rust backend and React frontend.
+
+Changes:
+- Add `ping` command in Rust (src-tauri/src/commands/ping.rs)
+  that returns "pong" string
+- Register command in tauri-specta bindings for type-safe TypeScript
+- Create PingButton component that invokes the ping command
+  and displays the result with proper loading/error states
+- Add comprehensive tests for both IPC communication and component
+
+Testing:
+- All 43 tests passing (8 test files)
+- TypeScript, ESLint, Prettier, ast-grep, and Rust clippy all pass
+- Note: Windows cargo test has a known DLL issue with tauri-specta
+
+Additional fixes:
+- Downgrade jsdom from v27 to v26 for ESM compatibility on Windows
+- Apply prettier formatting across the codebase
+
+Task: 🧩 Skeleton Tauri + React #2.1. Closes #2
+
+CO-CREATED by Agent666 — ⟦ Product of SKRTEEEEEE ⟧
+Co-authored-by: Agent666 <agent666@skrte.ai>

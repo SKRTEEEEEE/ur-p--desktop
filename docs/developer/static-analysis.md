@@ -79,6 +79,7 @@ For performance optimization, use memoization hooks manually when needed:
 **Note:** The `getState()` pattern is still critical - it avoids store subscriptions entirely. See [state-management.md](./state-management.md).
 
 #### React Compiler - OG version / ELIMINATED
+
 OG version handles memoization automatically at build time. So, you do not need to manually add useMemo, useCallback, etc..
 
 ### Rust Tooling
