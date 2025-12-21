@@ -8,3 +8,9 @@ pub mod ping;
 pub mod preferences;
 pub mod quick_pane;
 pub mod recovery;
+pub mod sidecar;
+
+// Include sidecar integration tests
+#[cfg(test)]
+#[path = "sidecar_tests.rs"]
+mod sidecar_tests;

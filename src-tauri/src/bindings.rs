@@ -1,7 +1,7 @@
 use tauri_specta::{collect_commands, Builder};
 
 pub fn generate_bindings() -> Builder<tauri::Wry> {
-    use crate::commands::{notifications, ping, preferences, quick_pane, recovery};
+    use crate::commands::{notifications, ping, preferences, quick_pane, recovery, sidecar};
 
     Builder::<tauri::Wry>::new().commands(collect_commands![
         ping::ping,
@@ -17,6 +17,7 @@ pub fn generate_bindings() -> Builder<tauri::Wry> {
         quick_pane::toggle_quick_pane,
         quick_pane::get_default_quick_pane_shortcut,
         quick_pane::update_quick_pane_shortcut,
+        sidecar::sidecar_ping,
     ])
 }
 

@@ -33,6 +33,9 @@ vi.mock('@/lib/tauri-bindings', () => ({
     greet: vi.fn().mockResolvedValue('Hello, test!'),
     // TDD Green: ping command is now implemented in Rust
     ping: vi.fn().mockResolvedValue({ status: 'ok', data: 'pong' }),
+    // TDD Red: sidecar_ping command is NOT implemented yet
+    // This mock defines the expected behavior for when it IS implemented
+    sidecarPing: vi.fn().mockResolvedValue({ status: 'ok', data: 'pong' }),
     loadPreferences: vi
       .fn()
       .mockResolvedValue({ status: 'ok', data: { theme: 'system' } }),

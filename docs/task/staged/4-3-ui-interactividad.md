@@ -2,7 +2,6 @@
 
 Conectar todos los componentes y añadir interactividad real.
 
-
 ## 🎯 Objetivo
 
 Que la UIresponda a interacciones del usuario de forma fluida y coherente.
@@ -17,7 +16,7 @@ Que la UIresponda a interacciones del usuario de forma fluida y coherente.
     - Según si marca 👍/👎, la app muestra un numero sugerido (de momento random, en el futuro basado en los pesos y 👍/👎)
     - Aparece una barra que con solo un click se marca un numero (mas a la izquierda 0 mas a la derecha 100, entre medias depende de la distancia)
     - Debajo aparece el numero que se ha seleccionado y botón para confirmar
-    - *Ha de ser un flujo muy rapido i comodo para el user*
+    - _Ha de ser un flujo muy rapido i comodo para el user_
   - Actualizar stats en footer
 - [ ] Flujo de sesión activa:
   - Simular llegada de nuevos eventos cada 5s (mock) - parte derecha ('AgentCLI propio')

@@ -5,11 +5,13 @@
 Se implementó la comunicación IPC básica entre React y Tauri mediante un comando `ping`/`pong`:
 
 ### Rust (Backend)
+
 - Nuevo archivo `src-tauri/src/commands/ping.rs` con el comando `ping()` que retorna "pong"
 - Registrado en `bindings.rs` para generar tipado TypeScript automático vía tauri-specta
 - Añadido al módulo `commands/mod.rs`
 
 ### React (Frontend)
+
 - Nuevo componente `PingButton.tsx` que:
   - Muestra un botón "Ping"
   - Llama a `invoke("ping")` al hacer click
@@ -18,11 +20,13 @@ Se implementó la comunicación IPC básica entre React y Tauri mediante un coma
 - Actualizado `bindings.ts` con el comando `ping` generado
 
 ### Tests
+
 - `src/lib/ping.test.ts` - Tests de comunicación IPC
 - `src/components/PingButton.test.tsx` - Tests del componente React
 - Actualizados mocks en `setup.ts`
 
 ### Correcciones adicionales
+
 - Downgrade de `jsdom` de v27 a v26 para resolver incompatibilidad ESM en Windows
 - Correcciones de formato (prettier) en todo el proyecto
 

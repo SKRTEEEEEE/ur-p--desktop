@@ -129,6 +129,12 @@ pub fn run() {
                 // Non-fatal: app can still run without quick pane
             }
 
+            // Initialize sidecar process
+            if let Err(e) = commands::sidecar::init_sidecar(app.handle()) {
+                log::error!("Failed to initialize sidecar: {e}");
+                // Non-fatal: app can still run without sidecar
+            }
+
             // NOTE: Application menu is built from JavaScript for i18n support
             // See src/lib/menu.ts for the menu implementation
 

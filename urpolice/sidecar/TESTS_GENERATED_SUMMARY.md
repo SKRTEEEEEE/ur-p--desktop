@@ -10,9 +10,11 @@
 ## Generated Test Files
 
 ### 1. `internal/bridge/jsonrpc_test.go` (274 lines)
+
 **Purpose**: Core JSON-RPC 2.0 protocol implementation tests
 
 **Test Functions** (9 tests):
+
 - `TestJSONRPCRequest` - Request parsing with various valid/invalid inputs
 - `TestJSONRPCResponse` - Response formatting for success/error cases
 - `TestJSONRPCServer` - Main server loop handling single/multiple requests
@@ -21,6 +23,7 @@
 - `TestJSONRPCServerShutdown` - Graceful shutdown on EOF
 
 **Coverage**:
+
 - ✅ Valid/invalid JSON-RPC request parsing
 - ✅ Different ID types (numeric, string, null)
 - ✅ Parameter handling (object, array)
@@ -30,9 +33,11 @@
 - ✅ Graceful shutdown
 
 ### 2. `internal/bridge/types_test.go` (266 lines)
+
 **Purpose**: Type system and validation tests
 
 **Test Functions** (7 tests):
+
 - `TestJSONRPCRequestValidation` - Request validation rules
 - `TestJSONRPCRequestIDTypes` - ID type flexibility (numeric/string/null)
 - `TestJSONRPCResponseError` - Error object structure and standard codes
@@ -40,6 +45,7 @@
 - `TestJSONRPCNotification` - Notification (ID-less) request handling
 
 **Coverage**:
+
 - ✅ Request validation (version, method, ID)
 - ✅ All ID type variants
 - ✅ Error codes (-32700, -32600, -32601, -32602, -32603)
@@ -47,9 +53,11 @@
 - ✅ Notification protocol
 
 ### 3. `cmd/urp-sidecar/main_test.go` (271 lines)
+
 **Purpose**: Binary compilation and execution tests
 
 **Test Functions** (10 tests):
+
 - `TestMainCompiles` - Binary compilation verification
 - `TestMainPingResponse` - Basic ping/pong functionality
 - `TestMainMultipleRequests` - Sequential request handling
@@ -60,6 +68,7 @@
 - `TestMainNoExternalDependencies` - Stdlib-only validation
 
 **Coverage**:
+
 - ✅ Binary builds successfully
 - ✅ Ping command end-to-end
 - ✅ Multiple sequential requests
@@ -70,9 +79,11 @@
 - ✅ No external dependencies check
 
 ### 4. `integration_test.go` (266 lines)
+
 **Purpose**: End-to-end integration tests
 
 **Test Functions** (7 tests):
+
 - `TestIntegrationPingPong` - Full ping/pong with subprocess
 - `TestIntegrationMultipleRequests` - Batch request processing
 - `TestIntegrationErrorHandling` - All error scenarios
@@ -81,6 +92,7 @@
 - `TestIntegrationGracefulShutdown` - Process lifecycle management
 
 **Coverage**:
+
 - ✅ Real process communication
 - ✅ Batch request handling
 - ✅ Error responses in real binary
@@ -89,9 +101,11 @@
 - ✅ Clean shutdown on EOF
 
 ### 5. `TEST_README.md` (Document)
+
 **Purpose**: Comprehensive testing documentation
 
 **Contents**:
+
 - Test structure overview
 - Running instructions (unit, integration, coverage)
 - Test category explanations
@@ -104,25 +118,27 @@
 
 ## Test Statistics
 
-| Metric | Count |
-|--------|-------|
-| **Total Test Files** | 4 Go test files + 1 README |
-| **Total Lines of Test Code** | ~1,077 lines |
-| **Total Test Functions** | 33 tests |
-| **Test Categories** | Unit, Integration, Binary, End-to-End |
-| **Coverage Areas** | Protocol, Types, Binary, Performance, Errors |
+| Metric                       | Count                                        |
+| ---------------------------- | -------------------------------------------- |
+| **Total Test Files**         | 4 Go test files + 1 README                   |
+| **Total Lines of Test Code** | ~1,077 lines                                 |
+| **Total Test Functions**     | 33 tests                                     |
+| **Test Categories**          | Unit, Integration, Binary, End-to-End        |
+| **Coverage Areas**           | Protocol, Types, Binary, Performance, Errors |
 
 ---
 
 ## Test Commands
 
 ### Run All Tests
+
 ```bash
 cd urpolice/sidecar
 go test ./...
 ```
 
 ### Run with Coverage
+
 ```bash
 go test -cover ./...
 go test -coverprofile=coverage.out ./...
@@ -130,11 +146,13 @@ go tool cover -html=coverage.out
 ```
 
 ### Skip Integration Tests (Fast)
+
 ```bash
 go test -short ./...
 ```
 
 ### Verbose Output
+
 ```bash
 go test -v ./...
 ```
@@ -201,18 +219,21 @@ func (r *JSONRPCRequest) Validate() bool
 ## Expected Behavior (from tests)
 
 ### Ping Command
+
 ```bash
 Input:  {"jsonrpc":"2.0","method":"ping","id":1}
 Output: {"jsonrpc":"2.0","result":"pong","id":1}
 ```
 
 ### Unknown Method
+
 ```bash
 Input:  {"jsonrpc":"2.0","method":"invalid","id":2}
 Output: {"jsonrpc":"2.0","error":{"code":-32601,"message":"Method not found"},"id":2}
 ```
 
 ### Malformed JSON
+
 ```bash
 Input:  {"jsonrpc":"2.0","method":"ping"
 Output: {"jsonrpc":"2.0","error":{"code":-32700,"message":"Parse error"},"id":null}
@@ -223,6 +244,7 @@ Output: {"jsonrpc":"2.0","error":{"code":-32700,"message":"Parse error"},"id":nu
 ## Success Criteria (After Implementation)
 
 ### All Tests Pass
+
 ```bash
 $ go test ./...
 ok      github.com/usuario/urpolice/sidecar/cmd/urp-sidecar     0.123s
@@ -231,6 +253,7 @@ ok      github.com/usuario/urpolice/sidecar                      1.234s
 ```
 
 ### Coverage > 80%
+
 ```bash
 $ go test -cover ./...
 ok      .../cmd/urp-sidecar     coverage: 85.2%
@@ -239,6 +262,7 @@ ok      .../sidecar             coverage: 88.5%
 ```
 
 ### Manual Test Works
+
 ```bash
 $ echo '{"jsonrpc":"2.0","method":"ping","id":1}' | ./urp-sidecar
 {"jsonrpc":"2.0","result":"pong","id":1}

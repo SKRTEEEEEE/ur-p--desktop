@@ -86,6 +86,7 @@ describe('PingButton Component', () => {
     const mockInvoke = vi.mocked(invoke)
     // Create a deferred promise that we can resolve manually
     const deferred = {
+      // eslint-disable-next-line @typescript-eslint/no-empty-function
       resolve: (_value: string) => {},
     }
     const promise = new Promise<string>(resolve => {

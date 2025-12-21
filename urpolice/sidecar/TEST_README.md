@@ -17,18 +17,21 @@ urpolice/sidecar/
 ## Running Tests
 
 ### All Tests
+
 ```bash
 cd urpolice/sidecar
 go test ./...
 ```
 
 ### Unit Tests Only
+
 ```bash
 go test ./internal/bridge
 go test ./cmd/urp-sidecar
 ```
 
 ### Integration Tests
+
 ```bash
 # Full integration (builds binary)
 go test -v ./... -run Integration
@@ -38,6 +41,7 @@ go test -short ./...
 ```
 
 ### With Coverage
+
 ```bash
 go test -cover ./...
 go test -coverprofile=coverage.out ./...
@@ -45,6 +49,7 @@ go tool cover -html=coverage.out
 ```
 
 ### Verbose Output
+
 ```bash
 go test -v ./...
 ```
@@ -63,6 +68,7 @@ Tests the core JSON-RPC 2.0 protocol implementation:
 - **Graceful Shutdown**: Clean exit on EOF
 
 **Coverage**:
+
 - ✅ Valid ping request
 - ✅ String/numeric/null ID handling
 - ✅ Requests with parameters (object/array)
@@ -82,6 +88,7 @@ Tests the JSON-RPC type system:
 - **Notifications**: ID-less requests (notifications)
 
 **Coverage**:
+
 - ✅ Request validation rules
 - ✅ Different ID type handling
 - ✅ Error response structure
@@ -102,6 +109,7 @@ Tests the compiled binary behavior:
 - **Dependencies**: Verifies stdlib-only build
 
 **Coverage**:
+
 - ✅ Binary compilation test
 - ✅ Ping command end-to-end
 - ✅ Multiple sequential requests
@@ -123,6 +131,7 @@ Full end-to-end tests with real binary execution:
 - **Shutdown**: Process lifecycle management
 
 **Coverage**:
+
 - ✅ Full ping/pong with subprocess
 - ✅ Batch request processing
 - ✅ Error response verification
@@ -153,6 +162,7 @@ $ go test ./...
 ## Success Criteria (Post-Implementation)
 
 All tests should pass:
+
 ```bash
 $ go test ./...
 ok      github.com/usuario/urpolice/sidecar/cmd/urp-sidecar     0.123s
@@ -161,6 +171,7 @@ ok      github.com/usuario/urpolice/sidecar                      1.234s
 ```
 
 Coverage should be > 80%:
+
 ```bash
 $ go test -cover ./...
 ok      github.com/usuario/urpolice/sidecar/cmd/urp-sidecar     coverage: 85.2%
@@ -196,6 +207,7 @@ EOF
 Based on task file `docs/task/2-2-sidecar-go-base.md`:
 
 ### Required Structure
+
 ```
 urpolice/sidecar/
 ├── cmd/
@@ -245,26 +257,29 @@ func (r *JSONRPCRequest) Validate() bool
 
 ### Standard Error Codes
 
-| Code   | Message           | Meaning                |
-|--------|-------------------|------------------------|
-| -32700 | Parse error       | Invalid JSON           |
-| -32600 | Invalid Request   | Missing required field |
-| -32601 | Method not found  | Unknown method         |
-| -32602 | Invalid params    | Bad parameters         |
-| -32603 | Internal error    | Server error           |
+| Code   | Message          | Meaning                |
+| ------ | ---------------- | ---------------------- |
+| -32700 | Parse error      | Invalid JSON           |
+| -32600 | Invalid Request  | Missing required field |
+| -32601 | Method not found | Unknown method         |
+| -32602 | Invalid params   | Bad parameters         |
+| -32603 | Internal error   | Server error           |
 
 ## Troubleshooting
 
 ### Tests won't compile
+
 - **Expected during TDD Red**: Implementation doesn't exist yet
 - **Solution**: Implement the required types and functions
 
 ### Tests timeout
+
 - Check for infinite loops in server implementation
 - Ensure EOF causes graceful shutdown
 - Verify stdin/stdout communication
 
 ### Integration tests fail
+
 - Ensure binary builds: `go build ./cmd/urp-sidecar`
 - Check binary is executable
 - Verify stdio communication (not files/network)
