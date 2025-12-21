@@ -11,5 +11,6 @@
     "list": [],
     "recursive": false
   },
-  "taskIdSession": true
+  "taskIdSession": true,
+  "test-model": "custom:Claude-Haiku-4.5-(Proxy)-3"
 }
