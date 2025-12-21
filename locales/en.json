@@ -114,6 +114,8 @@
   "layout.sessions.count": "{{count}} sessions",
   "layout.sessions.empty": "No sessions",
   "layout.sessions.emptyAction": "Create first session",
+  "layout.sessions.noResults": "No sessions found",
+  "layout.sessions.noResultsHint": "Try adjusting your search",
   "layout.sessions.status.active": "Active",
   "layout.sessions.status.completed": "Completed",
   "layout.sessions.status.error": "Error",
