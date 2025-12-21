@@ -143,43 +143,54 @@ pub fn send_jsonrpc_request(method: &str, id: u64) -> Result<String, String> {
 /// * `Ok(())` - Sidecar spawned successfully
 /// * `Err(String)` - Error if sidecar binary not found or failed to start
 pub fn init_sidecar(app_handle: &tauri::AppHandle) -> Result<(), String> {
+    log::info!("🚀 Attempting to initialize sidecar process...");
+    
     let mut process_guard = SIDECAR_PROCESS
         .lock()
         .map_err(|e| format!("Failed to lock sidecar process: {e}"))?;
 
     // Check if sidecar is already running
     if process_guard.is_some() {
+        log::info!("✅ Sidecar already running");
         return Ok(());
     }
 
     // Determine sidecar binary path
     // In development: services/sidecar/cmd/urp-sidecar/test-urp-sidecar
     // In production: bundled resource (future implementation)
+    log::debug!("Resolving sidecar binary path...");
     let sidecar_path = if cfg!(debug_assertions) {
-        // Development path - relative to workspace root
-        let app_config_dir = app_handle
-            .path()
-            .app_config_dir()
-            .map_err(|e| format!("Failed to get app config dir: {e}"))?;
-
-        let project_root: PathBuf = app_config_dir
-            .parent()
-            .and_then(|p: &std::path::Path| p.parent())
-            .and_then(|p: &std::path::Path| p.parent())
-            .ok_or("Failed to resolve project root")?
-            .to_path_buf();
+        // Development path - relative to Cargo manifest directory
+        // In dev, we're in apps/desktop-tauri/src-tauri, need to go to monorepo root
+        let manifest_dir = std::env::var("CARGO_MANIFEST_DIR")
+            .map_err(|e| format!("Failed to get CARGO_MANIFEST_DIR: {e}"))?;
+        
+        let src_tauri_dir = PathBuf::from(manifest_dir);
+        log::debug!("CARGO_MANIFEST_DIR: {}", src_tauri_dir.display());
+        
+        // Go up from src-tauri/ -> desktop-tauri/ -> apps/ -> ur-p/
+        let project_root = src_tauri_dir
+            .parent() // desktop-tauri/
+            .and_then(|p| p.parent()) // apps/
+            .and_then(|p| p.parent()) // ur-p/
+            .ok_or("Failed to resolve monorepo root")?;
+        
+        log::debug!("Monorepo root: {}", project_root.display());
 
         #[cfg(target_os = "windows")]
         let binary_name = "test-urp-sidecar.exe";
         #[cfg(not(target_os = "windows"))]
         let binary_name = "test-urp-sidecar";
 
-        project_root
+        let sidecar_path = project_root
             .join("services")
             .join("sidecar")
             .join("cmd")
             .join("urp-sidecar")
-            .join(binary_name)
+            .join(binary_name);
+        
+        log::debug!("Expected sidecar path: {}", sidecar_path.display());
+        sidecar_path
     } else {
         // Production: use bundled sidecar binary from resources
         let resource_dir = app_handle
@@ -196,22 +207,28 @@ pub fn init_sidecar(app_handle: &tauri::AppHandle) -> Result<(), String> {
     };
 
     // Verify sidecar binary exists
+    log::debug!("Checking if sidecar binary exists at: {}", sidecar_path.display());
     if !sidecar_path.exists() {
-        return Err(format!(
-            "Sidecar binary not found at: {}",
-            sidecar_path.display()
-        ));
+        let err_msg = format!("❌ Sidecar binary not found at: {}", sidecar_path.display());
+        log::error!("{}", err_msg);
+        return Err(err_msg);
     }
 
+    log::info!("✅ Sidecar binary found, spawning process...");
+    
     // Spawn sidecar process with stdin/stdout pipes
     let child = Command::new(&sidecar_path)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit()) // Inherit stderr for debugging
         .spawn()
-        .map_err(|e| format!("Failed to spawn sidecar process: {e}"))?;
+        .map_err(|e| {
+            let err_msg = format!("❌ Failed to spawn sidecar process: {e}");
+            log::error!("{}", err_msg);
+            err_msg
+        })?;
 
-    log::info!("Sidecar process spawned with PID: {:?}", child.id());
+    log::info!("✅ Sidecar process spawned with PID: {:?}", child.id());
 
     // Store process handle
     *process_guard = Some(SidecarHandle { child });
