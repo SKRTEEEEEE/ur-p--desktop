@@ -6,7 +6,7 @@ Crear capa de servicios mock para simular el sidecar.
 
 Para que la UI sea testeable sin el sidecar real, necesitamos una capa de servicios que devuelva datos mock pero con la misma interfaz que tendrá el sidecar real.
 
-## 🎯 Objetivo
+## 🎯 Objetivoexit
 
 Crear servicios TypeScript que simulen las llamadas al sidecar, facilitando desarrollo UI y futura integración.
 

@@ -12,5 +12,6 @@
     "recursive": false
   },
   "taskIdSession": true,
-  "test-model": "custom:Claude-Haiku-4.5-(Proxy)-3"
+  "test-model": "custom:Claude-Haiku-4.5-(Proxy)-3",
+  "code-model": "custom:Claude-Sonnet-4.5-(Proxy)-2"
 }

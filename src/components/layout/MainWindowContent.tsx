@@ -1,7 +1,10 @@
+import { useState, useCallback, useMemo } from 'react'
 import { PredictionPanel } from '@/components/predictions'
 import { mockPredictions, mockContext } from '@/mocks/predictions'
 import { cn } from '@/lib/utils'
 import { useUIStore } from '@/store/ui-store'
+import { useSessionStore } from '@/store/session-store'
+import type { Prediction } from '@/types/prediction'
 
 interface MainWindowContentProps {
   children?: React.ReactNode
@@ -19,27 +22,41 @@ export function MainWindowContent({
   className,
 }: MainWindowContentProps) {
   const lastQuickPaneEntry = useUIStore(state => state.lastQuickPaneEntry)
+  const selectedSessionId = useSessionStore(state => state.selectedSessionId)
+  const selectedSession = useSessionStore(state => state.getSelectedSession())
+  const [sessionPredictions, setSessionPredictions] = useState<Record<string, Prediction[]>>({})
 
-  // Handle feedback (TODO: integrate with store/backend)
-  const handleFeedback = (
-    predictionId: string,
-    feedback: { isCorrect?: boolean; score?: number }
-  ) => {
-    console.log('Feedback for prediction:', predictionId, feedback)
-    // TODO: Store feedback in prediction store or send to backend
-  }
+  // Get predictions for current session
+  const currentPredictions = useMemo(() => {
+    if (!selectedSessionId) return []
+    // In a real app, this would fetch from the backend
+    // For now, use mock data keyed by session to simulate different predictions per session
+    return sessionPredictions[selectedSessionId] || mockPredictions
+  }, [selectedSessionId, sessionPredictions])
 
-  // Handle send to agent (future feature)
-  const handleSendToAgent = (predictionId: string) => {
+  // Handle feedback
+  const handleFeedback = useCallback(
+    (predictionId: string, feedback: { isCorrect?: boolean; score?: number }) => {
+      if (!selectedSessionId) return
+      console.log(`Feedback for prediction ${predictionId}:`, feedback)
+      // TODO: Store feedback in backend/store
+    },
+    [selectedSessionId]
+  )
+
+  // Handle send to agent
+  const handleSendToAgent = useCallback((predictionId: string) => {
     console.log('Send to agent:', predictionId)
     // TODO: Implement send to AgentCLI
-  }
+  }, [])
 
   // Handle refresh
-  const handleRefresh = () => {
-    console.log('Refresh predictions')
-    // TODO: Reload predictions from backend
-  }
+  const handleRefresh = useCallback(() => {
+    if (selectedSessionId) {
+      console.log('Refresh predictions for session:', selectedSessionId)
+      // TODO: Fetch from backend
+    }
+  }, [selectedSessionId])
 
   if (children) {
     return (
@@ -73,6 +90,28 @@ export function MainWindowContent({
     )
   }
 
+  // Show empty state if no session selected
+  if (!selectedSessionId) {
+    return (
+      <main
+        data-testid="main-content"
+        role="main"
+        className={cn('flex h-full flex-col bg-background', className)}
+      >
+        <div className="flex flex-1 flex-col items-center justify-center">
+          <div className="rounded-lg border bg-accent/50 p-8 text-center">
+            <h1 className="mb-2 text-2xl font-bold text-foreground">
+              Select a Session
+            </h1>
+            <p className="text-muted-foreground">
+              Choose a session from the left panel to view predictions
+            </p>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main
       data-testid="main-content"
@@ -80,7 +119,7 @@ export function MainWindowContent({
       className={cn('flex h-full flex-col bg-background', className)}
     >
       <PredictionPanel
-        predictions={mockPredictions}
+        predictions={currentPredictions}
         context={mockContext}
         onFeedback={handleFeedback}
         onSendToAgent={handleSendToAgent}

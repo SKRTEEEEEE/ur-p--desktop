@@ -39,15 +39,19 @@ export async function getSessions(): Promise<Session[]> {
     // Ensure we have at least one completed session for tests
     const sessions = [...mockSessions]
     const hasCompleted = sessions.some(s => s.status === 'completed')
-    if (!hasCompleted) {
+    if (!hasCompleted && sessions.length > 1) {
       // Find a non-active session to convert to completed
       const nonActiveIndex = sessions.findIndex(s => s.status !== 'active')
       if (nonActiveIndex >= 0) {
+        const session = sessions[nonActiveIndex]
         sessions[nonActiveIndex] = {
-          ...sessions[nonActiveIndex],
+          id: session.id,
+          title: session.title,
           status: 'completed',
-          endTime: new Date(sessions[nonActiveIndex].startTime.getTime() + 60000),
+          startTime: session.startTime,
+          endTime: new Date(session.startTime.getTime() + 60000),
           duration: 60000,
+          hasAgent666Config: session.hasAgent666Config,
         }
       }
     }
