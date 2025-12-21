@@ -14,8 +14,7 @@
     "tailwindcss",
     "tw-animate-css",
     "react-day-picker",
-    "@testing-library/*",
-    "babel-plugin-react-compiler"
+    "@testing-library/*"
   ],
   "ignoreExportsUsedInFile": true
 }

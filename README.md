@@ -45,7 +45,7 @@ The template includes a working application with these features implemented:
 
 - **Three-layer state management** - Clear decision tree: `useState` (component) → `Zustand` (global UI) → `TanStack Query` (persistent data "not owned by the app)
 - **Event-driven Rust-React bridge** - Menus, shortcuts, and command palette all route through the same command system
-- **React Compiler** - Automatic memoization means no manual `useMemo`/`useCallback` needed
+- **SWC** - Fast compilation via @vitejs/plugin-react-swc
 
 ### Cross-Platform
 

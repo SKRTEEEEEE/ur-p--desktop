@@ -60,7 +60,7 @@ const handleAction = () => {
 
 ### Static Analysis
 
-- **React Compiler**: Handles memoization automatically - no manual `useMemo`/`useCallback` needed
+- **SWC**: Fast compilation via @vitejs/plugin-react-swc - use `useMemo`/`useCallback` for performance optimization when needed
 - **ast-grep**: Enforces architecture patterns (e.g., no Zustand destructuring). See `docs/developer/static-analysis.md`
 - **Knip/jscpd**: Periodic cleanup tools. Use `/cleanup` command (Claude Code)
 

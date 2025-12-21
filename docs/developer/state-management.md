@@ -136,15 +136,15 @@ For stateful UI components (like `react-resizable-panels`), use CSS visibility:
 <ResizablePanel className={sidebarVisible ? '' : 'hidden'} />
 ```
 
-### React Compiler (Automatic Memoization)
+### Manual Memoization with SWC
 
-This app uses React Compiler which automatically handles memoization. You do **not** need to manually add:
+This app uses SWC for fast compilation. Use memoization hooks when needed for performance:
 
-- `useMemo` for computed values
-- `useCallback` for function references
-- `React.memo` for components
+- `useMemo` for expensive computed values
+- `useCallback` for stable function references passed to child components
+- `React.memo` for components that receive stable props
 
-**Note:** The `getState()` pattern is still critical - it avoids store subscriptions, not memoization.
+**Note:** The `getState()` pattern is still critical - it avoids store subscriptions entirely.
 
 ## Store Boundaries
 
