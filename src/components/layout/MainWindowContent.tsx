@@ -399,16 +399,24 @@ export function MainWindowContent({
       <div className="shrink-0 border-b bg-blue-900/10 p-3 text-sm font-semibold text-blue-100">
         Sesión: {selectedSession?.title || 'Sin seleccionar'}
       </div>
-      <div className="min-h-0 flex-1">
-        <PredictionPanel
-          predictions={currentPredictions}
-          context={sessionContext}
-          onFeedback={handleFeedback}
-          onSendToAgent={handleSendToAgent}
-          onRefresh={handleRefresh}
-          currentApp={currentApp}
-          onAppChange={handleAppChange}
-        />
+      <div className="min-h-0 flex-1 overflow-auto">
+        {currentApp === 'cli-proxy-api' ? (
+          <CLIProxyDashboard
+            proxyUrl="http://100.105.212.98:8317"
+            secret=""
+            pollingInterval={5000}
+          />
+        ) : (
+          <PredictionPanel
+            predictions={currentPredictions}
+            context={sessionContext}
+            onFeedback={handleFeedback}
+            onSendToAgent={handleSendToAgent}
+            onRefresh={handleRefresh}
+            currentApp={currentApp}
+            onAppChange={handleAppChange}
+          />
+        )}
       </div>
     </main>
   )
