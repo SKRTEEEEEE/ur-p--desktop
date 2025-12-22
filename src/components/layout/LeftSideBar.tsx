@@ -17,11 +17,20 @@ interface LeftSideBarProps {
  */
 export function LeftSideBar({ children, className }: LeftSideBarProps) {
   const setSessions = useSessionStore(state => state.setSessions)
+  const selectSession = useSessionStore(state => state.selectSession)
 
-  // Load mock sessions on mount
+  // Load mock sessions on mount and auto-select the first/active session
   useEffect(() => {
     setSessions(mockSessions)
-  }, [setSessions])
+    
+    // Auto-select: prefer active session, otherwise first session
+    const activeSession = mockSessions.find(s => s.status === 'active')
+    const sessionToSelect = activeSession || mockSessions[0]
+    
+    if (sessionToSelect) {
+      selectSession(sessionToSelect.id)
+    }
+  }, [setSessions, selectSession])
 
   if (children) {
     return (

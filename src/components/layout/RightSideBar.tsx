@@ -1,5 +1,7 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSessionStore } from '@/store/session-store'
+import { useAppStore } from '@/components/layout/MainWindowContent'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -38,75 +40,253 @@ interface RightSideBarProps {
   isReceivingEvents?: boolean
 }
 
-// Mock live feed events
-const MOCK_EVENTS: FeedEvent[] = [
-  {
-    id: '1',
-    type: 'command',
-    timestamp: new Date().toLocaleTimeString(),
-    content: '> npm install @radix-ui/react-toast',
-  },
-  {
-    id: '2',
-    type: 'output',
-    timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
-    content: 'added 5 packages in 2.1s',
-    metadata: { duration: '2.1s', exitCode: 0 },
-  },
-  {
-    id: '3',
-    type: 'command',
-    timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
-    content: '> git status',
-  },
-  {
-    id: '4',
-    type: 'output',
-    timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
-    content:
-      'On branch agent666/3-ui-layout-base\nChanges not staged for commit',
-    metadata: { duration: '0.05s', exitCode: 0 },
-  },
-  {
-    id: '5',
-    type: 'error',
-    timestamp: new Date(Date.now() - 10000).toLocaleTimeString(),
-    content: 'Error: Failed to compile\nModule not found',
-    metadata: { duration: '1.2s', exitCode: 1 },
-  },
-  {
-    id: '6',
-    type: 'command',
-    timestamp: new Date(Date.now() - 15000).toLocaleTimeString(),
-    content: '> npm run build',
-  },
-  {
-    id: '7',
-    type: 'output',
-    timestamp: new Date(Date.now() - 20000).toLocaleTimeString(),
-    content: 'Building for production...',
-  },
-]
+// Generate session-specific mock events with unique content per session
+function generateSessionEvents(sessionId: string | null): FeedEvent[] {
+  // Different event variants for each session
+  const eventVariants = [
+    // Session 1 - Poetry themed
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> poetry install --with dev',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '📜 Installing dependencies from poetry.lock...\n✨ "Code is poetry" - WordPress',
+        metadata: { duration: '1.8s', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> git commit -m "feat: add sonnets to codebase"',
+      },
+      {
+        id: '4',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '[main a4e5f12] feat: add sonnets to codebase\n 14 files changed, 140 insertions(+)',
+        metadata: { duration: '0.3s', exitCode: 0 },
+      },
+    ],
+    // Session 2 - Cargo/Shipping themed
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> cargo build --release',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '🚢 Compiling shipping-manifest v2.0.0\n📦 Packaging 42 crates...',
+        metadata: { duration: '12.4s', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> docker load < container-shipment-4521.tar',
+      },
+      {
+        id: '4',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: 'Loaded image: warehouse/legacy-code:v3.2.1\nStatus: En tránsito a producción',
+        metadata: { duration: '8.1s', exitCode: 0 },
+      },
+    ],
+    // Session 3 - Angry developer
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> rm -rf node_modules',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '💀 Eliminando la mierda de node_modules...\n✅ 847MB liberados. Por fin.',
+        metadata: { duration: '45.2s', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> git push --force origin main',
+      },
+      {
+        id: '4',
+        type: 'error' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '❌ ERROR: force push rejected\n⚠️  Protected branch. Y menos mal, tío.',
+        metadata: { duration: '0.5s', exitCode: 1 },
+      },
+    ],
+    // Session 4 - Food themed
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> npm run bake:production',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '🍕 Precalentando el horno a 180°C...\n✨ Horneando build en 3... 2... 1...',
+        metadata: { duration: '3.0s', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> chef serve --hot --with-sauce',
+      },
+      {
+        id: '4',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '🍽️  Servidor listo en http://localhost:3000\n🔥 Plato caliente y listo para servir',
+        metadata: { duration: '1.2s', exitCode: 0 },
+      },
+    ],
+    // Session 5 - Animals themed
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> git checkout -b feature/lion-taming',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '🦁 Switched to new branch feature/lion-taming\n⚠️  Warning: This branch bites',
+        metadata: { duration: '0.1s', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> octopus merge --all-branches',
+      },
+      {
+        id: '4',
+        type: 'error' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '🐙 ERROR: Too many tentacles (8 conflicts found)\n🦑 El pulpo se ha rebelado',
+        metadata: { duration: '2.3s', exitCode: 1 },
+      },
+    ],
+    // Session 6 - Philosophy
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> philosophical-compiler --optimize-existence',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '🤔 ¿Compilar o no compilar? Esa es la cuestión.\n✨ El código existe, luego es ejecutado',
+        metadata: { duration: '∞', exitCode: 42 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> npm run contemplate-life',
+      },
+      {
+        id: '4',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '🧘 El sentido de la vida: 42 tests pasando\n📿 Nirvana alcanzado: 0 bugs',
+        metadata: { duration: '7.7s', exitCode: 0 },
+      },
+    ],
+    // Session 7 - Sci-Fi
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> quantum-deploy --destination=mars',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '🚀 Teletransportando código a Marte...\n⚛️  Entrelazamiento cuántico exitoso',
+        metadata: { duration: '8.3 minutos-luz', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> docker ps --filter "name=matrix-*"',
+      },
+      {
+        id: '4',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '🔴 container: matrix-simulation (¿realidad?)\n💊 Status: Running... wake up, Neo',
+        metadata: { duration: '1999ms', exitCode: 0 },
+      },
+    ],
+  ]
+
+  // Extract session number from ID
+  const sessionMatch = sessionId?.match(/session-(\d+)/)
+  const sessionNum = sessionMatch ? parseInt(sessionMatch[1] || '1') : 1
+  const variantIndex = (sessionNum - 1) % eventVariants.length
+  
+  const selectedVariant = eventVariants[variantIndex]
+  return selectedVariant || []
+}
 
 export function RightSideBar({
   children,
   className,
   connectionStatus = 'connected',
-  events = MOCK_EVENTS,
+  events,
   autoScroll = true,
   isReceivingEvents = false,
 }: RightSideBarProps) {
   const { t } = useTranslation()
+  const selectedSessionId = useSessionStore(state => state.selectedSessionId)
+  const currentApp = useAppStore(state => state.currentApp)
   const [isPaused, setIsPaused] = useState(false)
   const [filterQuery, setFilterQuery] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
+
+  // Generate events based on selected session
+  const sessionEvents = useMemo(
+    () => generateSessionEvents(selectedSessionId),
+    [selectedSessionId]
+  )
+  
+  const displayEvents = events || sessionEvents
 
   // Auto-scroll to bottom
   useEffect(() => {
     if (autoScroll && scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
-  }, [events, autoScroll])
+  }, [displayEvents, autoScroll])
 
   if (children) {
     return (
@@ -119,7 +299,7 @@ export function RightSideBar({
     )
   }
 
-  const filteredEvents = events.filter(event =>
+  const filteredEvents = displayEvents.filter(event =>
     event.content.toLowerCase().includes(filterQuery.toLowerCase())
   )
 
@@ -175,20 +355,29 @@ export function RightSideBar({
     >
       {/* Header - Sticky */}
       <div className="sticky top-0 z-10 border-b bg-background p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">
-              {t('layout.liveFeed.title')}
-            </h2>
-            {isReceivingEvents && (
-              <div
-                data-testid="live-indicator"
-                className="h-2 w-2 animate-pulse rounded-full bg-green-500"
-              />
-            )}
-          </div>
+        <div className="mb-1 flex items-center gap-2 bg-purple-900/10 p-2 rounded">
+          <span className="text-xs font-semibold text-purple-100">
+            Sesión ID: {selectedSessionId || 'ninguna'}
+          </span>
+        </div>
+        
+        {/* Title - Full width */}
+        <div className="mb-3 flex items-center gap-2">
+          <h2 className="text-lg font-semibold">
+            {currentApp === 'agent666' ? 'Agent666 Events' : 
+             currentApp === 'cli-proxy-api' ? 'API Logs' : 
+             t('layout.liveFeed.title')}
+          </h2>
+          {isReceivingEvents && (
+            <div
+              data-testid="live-indicator"
+              className="h-2 w-2 animate-pulse rounded-full bg-green-500"
+            />
+          )}
+        </div>
 
-          {/* Connection status */}
+        {/* Connection status - Below title */}
+        <div className="mb-3">
           <Badge
             data-testid="connection-status"
             variant="outline"

@@ -14,6 +14,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { AlertCircle, Lightbulb, RefreshCw } from 'lucide-react'
 import { PredictionCard } from './PredictionCard'
 import type { Prediction, PredictionContext } from '@/types/prediction'
+import type { AppId, AppStatus } from '@/types/app'
+import { APPS } from '@/types/app'
 
 interface PredictionPanelProps {
   predictions?: Prediction[]
@@ -28,6 +30,8 @@ interface PredictionPanelProps {
   onSendToAgent?: (predictionId: string) => void
   className?: string
   children?: React.ReactNode
+  currentApp?: AppId
+  onAppChange?: (appId: AppId) => void
 }
 
 /**
@@ -43,8 +47,27 @@ export function PredictionPanel({
   onSendToAgent,
   className,
   children,
+  currentApp = 'ur-p',
+  onAppChange,
 }: PredictionPanelProps) {
   const [showLowConfidence, setShowLowConfidence] = useState(false)
+  
+  // Mock app statuses (will be replaced with real data from store)
+  const getAppStatus = (appId: AppId): AppStatus => {
+    if (appId === currentApp) return 'current'
+    if (appId === 'ur-p') return 'enabled'
+    if (appId === 'agent666') return 'available' // Available but not running
+    return 'disabled' // cli-proxy-api not available
+  }
+  
+  const getAppBorderColor = (status: AppStatus): string => {
+    switch (status) {
+      case 'current': return 'border-gray-400' // 🩶 Actual
+      case 'available': return 'border-yellow-500' // 🟡 Disponible pero apagado
+      case 'enabled': return 'border-green-500' // 🟢 Encendido
+      case 'disabled': return 'border-red-500' // 🔴 No disponible
+    }
+  }
 
   // Sort predictions by confidence (highest first)
   const sortedPredictions = [...predictions].sort(
@@ -78,13 +101,47 @@ export function PredictionPanel({
   return (
     <div
       data-testid="prediction-panel"
-      className={cn('flex h-full flex-col bg-background', className)}
+      className={cn('flex h-full flex-col overflow-hidden bg-background', className)}
     >
       {/* Header */}
-      <div className="border-b p-4" data-testid="panel-header">
+      <div className="shrink-0 border-b p-4" data-testid="panel-header">
+        {/* App Navigation Tabs */}
+        <div className="mb-4 flex items-center gap-2">
+          {(['ur-p', 'agent666', 'cli-proxy-api'] as AppId[]).map(appId => {
+            const app = APPS[appId]
+            const status = getAppStatus(appId)
+            const borderColor = getAppBorderColor(status)
+            const isCurrent = status === 'current'
+            const isDisabled = status === 'disabled'
+            
+            return (
+              <button
+                key={appId}
+                onClick={() => !isCurrent && !isDisabled && onAppChange?.(appId)}
+                disabled={isCurrent || isDisabled}
+                className={cn(
+                  'rounded-md border-2 px-4 py-2 text-sm font-medium transition-all',
+                  borderColor,
+                  isCurrent && 'bg-accent cursor-default',
+                  isDisabled && 'opacity-50 cursor-not-allowed',
+                  !isCurrent && !isDisabled && 'hover:bg-accent/50 cursor-pointer'
+                )}
+                data-testid={`app-tab-${appId}`}
+                title={app.description}
+              >
+                {app.name}
+              </button>
+            )
+          })}
+        </div>
+        
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-2xl font-bold">¿Qué haría UR-P ahora?</h2>
-          {onRefresh && (
+          <h2 className="text-2xl font-bold">
+            {currentApp === 'agent666' ? 'Agent666 Dashboard' : 
+             currentApp === 'cli-proxy-api' ? 'CLI Proxy API' : 
+             'UR-P Predictions'}
+          </h2>
+          {onRefresh && currentApp === 'ur-p' && (
             <Button
               size="sm"
               variant="outline"
@@ -133,8 +190,33 @@ export function PredictionPanel({
       </div>
 
       {/* Content */}
-      <ScrollArea className="flex-1" data-testid="predictions-scroll">
+      <div className="min-h-0 flex-1">
+        <ScrollArea className="h-full" data-testid="predictions-scroll">
         <div className="p-4 space-y-3">
+          {/* Agent666 Content */}
+          {currentApp === 'agent666' && (
+            <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
+              <h1 className="text-4xl font-bold mb-4">¡Hola Mundo!</h1>
+              <p className="text-muted-foreground">
+                Bienvenido a Agent666 - Contenido próximamente
+              </p>
+            </div>
+          )}
+          
+          {/* CLI Proxy API Content */}
+          {currentApp === 'cli-proxy-api' && (
+            <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
+              <h1 className="text-4xl font-bold mb-4">CLI Proxy API</h1>
+              <p className="text-muted-foreground">
+                Interfaz de proxy CLI - En desarrollo
+              </p>
+            </div>
+          )}
+          
+          {/* UR-P Predictions Content (original) */}
+          {currentApp === 'ur-p' && (
+          <>
+          
           {/* Loading State */}
           {isLoading && (
             <div className="space-y-3" data-testid="loading-skeletons">
@@ -236,8 +318,11 @@ export function PredictionPanel({
               )}
             </div>
           )}
+          </>
+          )}
         </div>
       </ScrollArea>
+      </div>
     </div>
   )
 }
