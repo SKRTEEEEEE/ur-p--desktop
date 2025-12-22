@@ -6,6 +6,18 @@ import { useUIStore } from '@/store/ui-store'
 import { useSessionStore } from '@/store/session-store'
 import type { Prediction } from '@/types/prediction'
 import type { AppId } from '@/types/app'
+import { create } from 'zustand'
+
+// Simple store to share currentApp between MainWindowContent and RightSideBar
+interface AppStore {
+  currentApp: AppId
+  setCurrentApp: (app: AppId) => void
+}
+
+export const useAppStore = create<AppStore>((set) => ({
+  currentApp: 'ur-p',
+  setCurrentApp: (app) => set({ currentApp: app }),
+}))
 
 interface MainWindowContentProps {
   children?: React.ReactNode
@@ -28,14 +40,14 @@ export function MainWindowContent({
   const selectedSession = useSessionStore(state => state.getSelectedSession())
   
   // Current app state (for navigation between ur-p, agent666, cli-proxy-api)
-  const [currentApp, setCurrentApp] = useState<AppId>('ur-p')
+  const currentApp = useAppStore(state => state.currentApp)
+  const setCurrentAppGlobal = useAppStore(state => state.setCurrentApp)
   
   // Handle app change
   const handleAppChange = useCallback((appId: AppId) => {
-    setCurrentApp(appId)
+    setCurrentAppGlobal(appId)
     console.log('Switching to app:', appId)
-    // TODO: Render different content based on app
-  }, [])
+  }, [setCurrentAppGlobal])
 
   // Get predictions for current session - generate completely different data per session
   const currentPredictions = useMemo(() => {

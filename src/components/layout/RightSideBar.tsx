@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSessionStore } from '@/store/session-store'
+import { useAppStore } from '@/components/layout/MainWindowContent'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -267,6 +268,7 @@ export function RightSideBar({
 }: RightSideBarProps) {
   const { t } = useTranslation()
   const selectedSessionId = useSessionStore(state => state.selectedSessionId)
+  const currentApp = useAppStore(state => state.currentApp)
   const [isPaused, setIsPaused] = useState(false)
   const [filterQuery, setFilterQuery] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -362,7 +364,9 @@ export function RightSideBar({
         {/* Title - Full width */}
         <div className="mb-3 flex items-center gap-2">
           <h2 className="text-lg font-semibold">
-            {t('layout.liveFeed.title')}
+            {currentApp === 'agent666' ? 'Agent666 Events' : 
+             currentApp === 'cli-proxy-api' ? 'API Logs' : 
+             t('layout.liveFeed.title')}
           </h2>
           {isReceivingEvents && (
             <div

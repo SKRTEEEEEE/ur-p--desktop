@@ -136,8 +136,12 @@ export function PredictionPanel({
         </div>
         
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-2xl font-bold">UR-P Predictions</h2>
-          {onRefresh && (
+          <h2 className="text-2xl font-bold">
+            {currentApp === 'agent666' ? 'Agent666 Dashboard' : 
+             currentApp === 'cli-proxy-api' ? 'CLI Proxy API' : 
+             'UR-P Predictions'}
+          </h2>
+          {onRefresh && currentApp === 'ur-p' && (
             <Button
               size="sm"
               variant="outline"
@@ -189,6 +193,30 @@ export function PredictionPanel({
       <div className="min-h-0 flex-1">
         <ScrollArea className="h-full" data-testid="predictions-scroll">
         <div className="p-4 space-y-3">
+          {/* Agent666 Content */}
+          {currentApp === 'agent666' && (
+            <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
+              <h1 className="text-4xl font-bold mb-4">¡Hola Mundo!</h1>
+              <p className="text-muted-foreground">
+                Bienvenido a Agent666 - Contenido próximamente
+              </p>
+            </div>
+          )}
+          
+          {/* CLI Proxy API Content */}
+          {currentApp === 'cli-proxy-api' && (
+            <div className="flex flex-col items-center justify-center min-h-[400px] text-center">
+              <h1 className="text-4xl font-bold mb-4">CLI Proxy API</h1>
+              <p className="text-muted-foreground">
+                Interfaz de proxy CLI - En desarrollo
+              </p>
+            </div>
+          )}
+          
+          {/* UR-P Predictions Content (original) */}
+          {currentApp === 'ur-p' && (
+          <>
+          
           {/* Loading State */}
           {isLoading && (
             <div className="space-y-3" data-testid="loading-skeletons">
@@ -289,6 +317,8 @@ export function PredictionPanel({
                 </div>
               )}
             </div>
+          )}
+          </>
           )}
         </div>
       </ScrollArea>
