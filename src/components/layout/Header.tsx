@@ -1,7 +1,12 @@
 import type { SystemStatus } from '@/types/system-status'
-import { getConnectionStatusColor, getConnectionStatusLabel } from '@/mocks/systemStatus'
+import type { AppId } from '@/types/app'
+import {
+  getConnectionStatusColor,
+  getConnectionStatusLabel,
+} from '@/mocks/systemStatus'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useAppStore } from '@/store/app-store'
 
 interface HeaderProps {
   systemStatus: SystemStatus
@@ -15,10 +20,20 @@ export function Header({
   onAppSwitch,
   onSettingsClick,
 }: HeaderProps) {
-  const connectionStatusColor = getConnectionStatusColor(systemStatus.sidecarConnection)
-  const connectionStatusLabel = getConnectionStatusLabel(systemStatus.sidecarConnection)
+  const connectionStatusColor = getConnectionStatusColor(
+    systemStatus.sidecarConnection
+  )
+  const connectionStatusLabel = getConnectionStatusLabel(
+    systemStatus.sidecarConnection
+  )
+  const currentApp = useAppStore(state => state.currentApp)
+  const setCurrentApp = useAppStore(state => state.setCurrentApp)
 
   const handleAppClick = (appId: string) => {
+    // Update global app state
+    setCurrentApp(appId as AppId)
+
+    // Also call prop callback if provided
     if (onAppSwitch) {
       onAppSwitch(appId)
     }
@@ -43,14 +58,17 @@ export function Header({
       className="sticky top-0 z-50 flex h-12 items-center justify-between border-b bg-background px-4 md:px-6"
     >
       {/* Left Section: Logo + App Switcher */}
-      <div data-testid="header-left-section" className="flex items-center gap-4 px-6">
+      <div
+        data-testid="header-left-section"
+        className="flex items-center gap-4 px-6"
+      >
         <div className="text-lg font-bold">URPolice</div>
 
         {/* App Switcher Buttons */}
         <div className="flex items-center gap-2">
           {systemStatus.availableApps.map(app => {
-            const isActive = app.status === 'active'
-            const isDisabled = app.status === 'disabled' || isActive
+            const isActive = currentApp === app.id
+            const isDisabled = app.status === 'disabled'
 
             return (
               <Button
@@ -64,6 +82,7 @@ export function Header({
                 className={cn(
                   'cursor-pointer border-l-4 px-3 py-1 hover:bg-accent',
                   getBorderColorClass(app.borderColor),
+                  isActive && 'bg-accent',
                   app.status === 'disabled' && 'opacity-50'
                 )}
               >
@@ -75,7 +94,10 @@ export function Header({
       </div>
 
       {/* Center Section: Connection Status + Observed Agent */}
-      <div data-testid="header-center-section" className="flex items-center gap-2">
+      <div
+        data-testid="header-center-section"
+        className="flex items-center gap-2"
+      >
         <div
           data-testid="connection-indicator"
           aria-label={connectionStatusLabel}
