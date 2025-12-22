@@ -1,5 +1,6 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSessionStore } from '@/store/session-store'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -38,75 +39,81 @@ interface RightSideBarProps {
   isReceivingEvents?: boolean
 }
 
-// Mock live feed events
-const MOCK_EVENTS: FeedEvent[] = [
-  {
-    id: '1',
-    type: 'command',
-    timestamp: new Date().toLocaleTimeString(),
-    content: '> npm install @radix-ui/react-toast',
-  },
-  {
-    id: '2',
-    type: 'output',
-    timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
-    content: 'added 5 packages in 2.1s',
-    metadata: { duration: '2.1s', exitCode: 0 },
-  },
-  {
-    id: '3',
-    type: 'command',
-    timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
-    content: '> git status',
-  },
-  {
-    id: '4',
-    type: 'output',
-    timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
-    content:
-      'On branch agent666/3-ui-layout-base\nChanges not staged for commit',
-    metadata: { duration: '0.05s', exitCode: 0 },
-  },
-  {
-    id: '5',
-    type: 'error',
-    timestamp: new Date(Date.now() - 10000).toLocaleTimeString(),
-    content: 'Error: Failed to compile\nModule not found',
-    metadata: { duration: '1.2s', exitCode: 1 },
-  },
-  {
-    id: '6',
-    type: 'command',
-    timestamp: new Date(Date.now() - 15000).toLocaleTimeString(),
-    content: '> npm run build',
-  },
-  {
-    id: '7',
-    type: 'output',
-    timestamp: new Date(Date.now() - 20000).toLocaleTimeString(),
-    content: 'Building for production...',
-  },
-]
+// Generate session-specific mock events
+function generateSessionEvents(sessionId: string | null): FeedEvent[] {
+  const baseEvents: FeedEvent[] = [
+    {
+      id: '1',
+      type: 'command',
+      timestamp: new Date().toLocaleTimeString(),
+      content: `> [${sessionId || 'default'}] npm install`,
+    },
+    {
+      id: '2',
+      type: 'output',
+      timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+      content: 'added 5 packages in 2.1s',
+      metadata: { duration: '2.1s', exitCode: 0 },
+    },
+    {
+      id: '3',
+      type: 'command',
+      timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+      content: `> git checkout -b feature/${sessionId?.substring(0, 8) || 'feature'}`,
+    },
+    {
+      id: '4',
+      type: 'output',
+      timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+      content: `Switched to new branch 'feature/${sessionId?.substring(0, 8) || 'feature'}'`,
+      metadata: { duration: '0.05s', exitCode: 0 },
+    },
+    {
+      id: '5',
+      type: 'command',
+      timestamp: new Date(Date.now() - 10000).toLocaleTimeString(),
+      content: `> npm run test:${sessionId?.substring(0, 4) || 'unit'}`,
+    },
+    {
+      id: '6',
+      type: 'output',
+      timestamp: new Date(Date.now() - 15000).toLocaleTimeString(),
+      content: 'PASS  src/__tests__/index.test.ts',
+      metadata: { duration: '2.1s', exitCode: 0 },
+    },
+  ]
+  
+  return baseEvents
+}
 
 export function RightSideBar({
   children,
   className,
   connectionStatus = 'connected',
-  events = MOCK_EVENTS,
+  events,
   autoScroll = true,
   isReceivingEvents = false,
 }: RightSideBarProps) {
   const { t } = useTranslation()
+  const selectedSessionId = useSessionStore(state => state.selectedSessionId)
   const [isPaused, setIsPaused] = useState(false)
   const [filterQuery, setFilterQuery] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
+
+  // Generate events based on selected session
+  const sessionEvents = useMemo(
+    () => generateSessionEvents(selectedSessionId),
+    [selectedSessionId]
+  )
+  
+  const displayEvents = events || sessionEvents
 
   // Auto-scroll to bottom
   useEffect(() => {
     if (autoScroll && scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
-  }, [events, autoScroll])
+  }, [displayEvents, autoScroll])
 
   if (children) {
     return (
@@ -119,7 +126,7 @@ export function RightSideBar({
     )
   }
 
-  const filteredEvents = events.filter(event =>
+  const filteredEvents = displayEvents.filter(event =>
     event.content.toLowerCase().includes(filterQuery.toLowerCase())
   )
 
@@ -175,6 +182,11 @@ export function RightSideBar({
     >
       {/* Header - Sticky */}
       <div className="sticky top-0 z-10 border-b bg-background p-4">
+        <div className="mb-1 flex items-center gap-2 bg-purple-900/10 p-2 rounded">
+          <span className="text-xs font-semibold text-purple-100">
+            Sesión ID: {selectedSessionId || 'ninguna'}
+          </span>
+        </div>
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-semibold">

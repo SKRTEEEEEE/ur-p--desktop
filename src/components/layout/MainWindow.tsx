@@ -12,6 +12,7 @@ import { PreferencesDialog } from '@/components/preferences/PreferencesDialog'
 import { Toaster } from 'sonner'
 import { useTheme } from '@/hooks/use-theme'
 import { useUIStore } from '@/store/ui-store'
+import { useSessionStore } from '@/store/session-store'
 import { useMainWindowEventListeners } from '@/hooks/useMainWindowEventListeners'
 
 /**
@@ -33,6 +34,9 @@ export function MainWindow() {
   const { theme } = useTheme()
   const leftSidebarVisible = useUIStore(state => state.leftSidebarVisible)
   const rightSidebarVisible = useUIStore(state => state.rightSidebarVisible)
+  
+  // CRITICAL: Get selectedSessionId here so wrappers can access it reactively
+  const selectedSessionId = useSessionStore(state => state.selectedSessionId)
 
   // Set up global event listeners (keyboard shortcuts, etc.)
   useMainWindowEventListeners()
@@ -80,7 +84,7 @@ export function MainWindow() {
             minSize={LAYOUT.main.min}
             className="flex-1"
           >
-            <MainWindowContent />
+            <MainWindowContent key={`main-${selectedSessionId}`} />
           </ResizablePanel>
 
           {rightSidebarVisible && (
@@ -96,7 +100,7 @@ export function MainWindow() {
                 minSize={LAYOUT.rightSidebar.min}
                 maxSize={LAYOUT.rightSidebar.max}
               >
-                <RightSideBar />
+                <RightSideBar key={`right-${selectedSessionId}`} />
               </ResizablePanel>
             </>
           )}
