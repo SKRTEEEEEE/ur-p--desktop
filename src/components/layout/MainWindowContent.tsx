@@ -1,10 +1,13 @@
 import { useCallback, useMemo, useEffect } from 'react'
 import { PredictionPanel } from '@/components/predictions'
 import { CLIProxyDashboard } from '@/components/cliproxy'
+import { Dashboard } from '@/components/dashboard/Dashboard'
 import { mockContext } from '@/mocks/predictions'
+import { MOCK_GLOBAL_STATS } from '@/mocks/globalStats'
 import { cn } from '@/lib/utils'
 import { useUIStore } from '@/store/ui-store'
 import { useSessionStore } from '@/store/session-store'
+import { useRepositoryStore } from '@/store/repository-store'
 import { useAppStore } from '@/store/app-store'
 import { useCLIProxyStore } from '@/store/cli-proxy-store'
 import type { Prediction } from '@/types/prediction'
@@ -29,6 +32,9 @@ export function MainWindowContent({
   const setLastQuickPaneEntry = useUIStore(state => state.setLastQuickPaneEntry)
   const selectedSessionId = useSessionStore(state => state.selectedSessionId)
   const selectedSession = useSessionStore(state => state.getSelectedSession())
+  
+  // Repository state (for agent666 dashboard)
+  const selectedRepoId = useRepositoryStore(state => state.selectedRepoId)
 
   // Current app state (for navigation between ur-p, agent666, cli-proxy-api)
   const currentApp = useAppStore(state => state.currentApp)
@@ -414,6 +420,12 @@ export function MainWindowContent({
       <div className="min-h-0 flex-1">
         {(() => {
           console.log('[MainWindowContent] Rendering, currentApp =', currentApp)
+
+          // Render dashboard for agent666 when no repo is selected
+          if (currentApp === 'agent666' && !selectedRepoId) {
+            console.log('[MainWindowContent] Rendering Dashboard (no repo selected)')
+            return <Dashboard stats={MOCK_GLOBAL_STATS} />
+          }
 
           // Render custom content for CLI Proxy API with navigation header
           if (currentApp === 'cli-proxy-api') {
