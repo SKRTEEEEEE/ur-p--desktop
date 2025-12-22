@@ -44,6 +44,9 @@ export function MainWindow() {
 
   // Set up global event listeners (keyboard shortcuts, etc.)
   useMainWindowEventListeners()
+  
+  // Debug: Log when MainWindow renders
+  console.log('[MainWindow] Rendering with currentApp:', currentApp, 'selectedSessionId:', selectedSessionId)
 
   // Mock stats for footer
   const sessionCount = 5
