@@ -127,12 +127,12 @@ export function AdvancedPane() {
         </SettingsField>
 
         <SettingsField
-          label="Management Key"
-          description="API key for management endpoints authentication"
+          label="Bearer Token"
+          description="Authorization Bearer token for API authentication"
         >
           <Input
             type="password"
-            placeholder="Enter your management key"
+            placeholder="Enter your bearer token"
             value={cliProxyKey}
             onChange={(e) => setCLIProxyKey(e.target.value)}
             onBlur={handleCLIProxyKeyBlur}

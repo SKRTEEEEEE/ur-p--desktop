@@ -9,6 +9,7 @@ import { RightSideBar } from './RightSideBar'
 import { MainWindowContent } from './MainWindowContent'
 import { CommandPalette } from '@/components/command-palette/CommandPalette'
 import { PreferencesDialog } from '@/components/preferences/PreferencesDialog'
+import { CLIProxyConfigLoader } from '@/components/CLIProxyConfigLoader'
 import { Toaster } from 'sonner'
 import { useTheme } from '@/hooks/use-theme'
 import { useUIStore } from '@/store/ui-store'
@@ -58,6 +59,9 @@ export function MainWindow() {
       data-testid="main-window-container"
       className="dark flex h-screen w-full flex-col overflow-hidden rounded-xl bg-background"
     >
+      {/* Load CLI Proxy config on app startup */}
+      <CLIProxyConfigLoader />
+      
       <TitleBar />
 
       <div className="flex flex-1 overflow-hidden">

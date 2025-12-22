@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { useUIStore } from '@/store/ui-store'
 import { useSessionStore } from '@/store/session-store'
 import { useAppStore } from '@/store/app-store'
+import { useCLIProxyStore } from '@/store/cli-proxy-store'
 import type { Prediction } from '@/types/prediction'
 import type { AppId } from '@/types/app'
 
@@ -32,6 +33,10 @@ export function MainWindowContent({
   // Current app state (for navigation between ur-p, agent666, cli-proxy-api)
   const currentApp = useAppStore(state => state.currentApp)
   const setCurrentAppGlobal = useAppStore(state => state.setCurrentApp)
+  
+  // CLI Proxy configuration
+  const cliProxyUrl = useCLIProxyStore(state => state.url)
+  const cliProxyKey = useCLIProxyStore(state => state.key)
 
   // Handle app change
   const handleAppChange = useCallback(
@@ -412,11 +417,11 @@ export function MainWindowContent({
 
           // Render custom content for CLI Proxy API with navigation header
           if (currentApp === 'cli-proxy-api') {
-            console.log('[MainWindowContent] Rendering CLIProxyDashboard')
+            console.log('[MainWindowContent] Rendering CLIProxyDashboard with URL:', cliProxyUrl, 'Key:', cliProxyKey ? '***' : 'empty')
             return (
               <CLIProxyDashboard
-                proxyUrl="http://100.105.212.98:8317"
-                secret=""
+                proxyUrl={cliProxyUrl}
+                secret={cliProxyKey}
                 pollingInterval={5000}
               />
             )

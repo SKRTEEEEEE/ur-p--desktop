@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useUIStore } from '@/store/ui-store'
 import { useAppStore } from '@/store/app-store'
+import { useCLIProxyStore } from '@/store/cli-proxy-store'
 import { executeCommand, useCommandContext } from '@/lib/commands'
 import { cn } from '@/lib/utils'
 import type { AppId } from '@/types/app'
@@ -26,6 +27,11 @@ export function TitleBarLeftActions() {
   const toggleLeftSidebar = useUIStore(state => state.toggleLeftSidebar)
   const currentApp = useAppStore(state => state.currentApp)
   const setCurrentApp = useAppStore(state => state.setCurrentApp)
+  
+  // CLI Proxy configuration and status
+  const cliProxyEnabled = useCLIProxyStore(state => state.enabled)
+  const cliProxyConnected = useCLIProxyStore(state => state.isConnected)
+  const cliProxyError = useCLIProxyStore(state => state.isError)
 
   const handleAppChange = (appId: AppId) => {
     console.log('[TitleBar] Switching to app:', appId)
@@ -56,11 +62,26 @@ export function TitleBarLeftActions() {
       <div className="ml-2 flex items-center gap-1">
         {(['ur-p', 'agent666', 'cli-proxy-api'] as const).map(appId => {
           const isCurrent = appId === currentApp
-          const borderColors = {
-            'ur-p': 'border-green-500',
-            agent666: 'border-yellow-500',
-            'cli-proxy-api': 'border-yellow-500',
+          
+          // CLI Proxy API: only enabled if configured, color based on connection status
+          const isCliProxy = appId === 'cli-proxy-api'
+          const cliProxyDisabled = isCliProxy && !cliProxyEnabled
+          const isDisabled = isCurrent || cliProxyDisabled
+          
+          // Dynamic border color for CLI Proxy based on status
+          let borderColor = 'border-green-500' // ur-p default
+          if (appId === 'agent666') {
+            borderColor = 'border-yellow-500'
+          } else if (isCliProxy) {
+            if (!cliProxyEnabled) {
+              borderColor = 'border-orange-500' // not enabled (naranja)
+            } else if (cliProxyError) {
+              borderColor = 'border-red-500' // enabled with error (rojo)
+            } else {
+              borderColor = 'border-green-500' // enabled without error (verde)
+            }
           }
+          
           const appNames = {
             'ur-p': 'UR-P',
             agent666: 'Agent666',
@@ -76,14 +97,19 @@ export function TitleBarLeftActions() {
           return (
             <button
               key={appId}
-              onClick={() => !isCurrent && handleAppChange(appId)}
-              disabled={isCurrent}
+              onClick={() => !isDisabled && handleAppChange(appId)}
+              disabled={isDisabled}
+              title={
+                cliProxyDisabled
+                  ? 'Enable CLI Proxy in Preferences > Advanced'
+                  : appNames[appId]
+              }
               className={cn(
                 'flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-medium transition-all',
-                borderColors[appId],
-                isCurrent
-                  ? 'bg-accent cursor-default'
-                  : 'hover:bg-accent/50 cursor-pointer'
+                borderColor,
+                isCurrent && 'bg-accent cursor-default',
+                cliProxyDisabled && 'opacity-50 cursor-not-allowed',
+                !isCurrent && !cliProxyDisabled && 'hover:bg-accent/50 cursor-pointer'
               )}
             >
               <Icon className="h-3 w-3" />

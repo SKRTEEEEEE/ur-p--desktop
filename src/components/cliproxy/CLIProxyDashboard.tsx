@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { TokenStatsCards } from './TokenStatsCards'
 import { useUsageQuery } from '@/services/cliproxy/useUsageQuery'
+import { useCLIProxyStore } from '@/store/cli-proxy-store'
 
 interface CLIProxyDashboardProps {
   /** Proxy base URL */
@@ -71,13 +72,33 @@ function getConnectionStatus(
  * ```
  */
 export function CLIProxyDashboard({
-  url = '',
-  secret = '',
+  url: propsUrl = '',
+  secret: propsSecret = '',
   pollingInterval = 5000,
 }: CLIProxyDashboardProps) {
   const { t } = useTranslation()
+  
+  // Get config from store (this will have the loaded values)
+  const storeUrl = useCLIProxyStore(state => state.url)
+  const storeKey = useCLIProxyStore(state => state.key)
+  const isConfigLoaded = useCLIProxyStore(state => state.isConfigLoaded)
+  
+  // Use store values if loaded, otherwise fall back to props
+  const url = isConfigLoaded ? storeUrl : propsUrl
+  const secret = isConfigLoaded ? storeKey : propsSecret
 
-  // Fetch usage data with TanStack Query
+  console.log('[CLIProxyDashboard] Config state:', {
+    isConfigLoaded,
+    propsUrl,
+    propsSecret: propsSecret ? '***' : 'empty',
+    storeUrl,
+    storeSecret: storeKey ? '***' : 'empty',
+    finalUrl: url,
+    finalSecret: secret ? '***' : 'empty',
+    enabled: !!(url && secret),
+  })
+
+  // Fetch usage data with TanStack Query (always uses Bearer token)
   const { data, isLoading, isError, isSuccess, dataUpdatedAt, refetch } =
     useUsageQuery({
       url,
@@ -86,8 +107,25 @@ export function CLIProxyDashboard({
       enabled: !!(url && secret), // Only enable if config provided
     })
 
+  console.log('[CLIProxyDashboard] Query state:', {
+    isLoading,
+    isError,
+    isSuccess,
+    hasData: !!data,
+  })
+
   // Get connection status
   const connectionStatus = getConnectionStatus(isLoading, isError, isSuccess)
+
+  // Show loading state while config is being loaded
+  if (!isConfigLoaded) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 p-6">
+        <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
+        <p className="text-muted-foreground">Loading configuration...</p>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6 p-6">

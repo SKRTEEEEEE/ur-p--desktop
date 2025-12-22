@@ -103,10 +103,26 @@ export async function fetchUsage(
   const url = buildUrl(baseUrl, '/v0/management/usage')
   const headers = buildHeaders(secret, useBearer)
 
+  console.log('[fetchUsage] Request details:', {
+    url,
+    useBearer,
+    headers: {
+      ...headers,
+      'X-Management-Key': headers['X-Management-Key'] ? '***' : undefined,
+      Authorization: headers['Authorization'] ? 'Bearer ***' : undefined,
+    },
+  })
+
   try {
     const response = await fetch(url, {
       method: 'GET',
       headers,
+    })
+    
+    console.log('[fetchUsage] Response:', {
+      status: response.status,
+      statusText: response.statusText,
+      ok: response.ok,
     })
 
     if (!response.ok) {

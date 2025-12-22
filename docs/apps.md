@@ -8,6 +8,7 @@
     - Logo: circle-gauge
 - Se podrá navegar entre las tres aplicaciones dentro de la aplicación de UI de `ur-p`
 - *Los 'logos' son de LucideIcons*
+- Sistema de colores en el borde, de cada botón -> 🩶 Futuro (No disponible - detecta si esta instalado en la maquina), 🟡 Disponible pero no habilitado, 🟢 Habilitado + utilizable, 🔴 No disponible (Habilitado + error)
 ## Layout
 Las tres aplicaciones mantendrán el layout ppal
 - Section central + section derecha + section izquierda + navbar variable + footer: todos estos campos serán configurados para cada aplicación 

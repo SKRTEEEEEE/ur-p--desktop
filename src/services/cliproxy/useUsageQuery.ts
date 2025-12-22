@@ -6,8 +6,10 @@
  */
 
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import type { UsageResponse } from '@/types/cliproxy'
 import { fetchUsage, validateConfig } from './cliproxyApi'
+import { useCLIProxyStore } from '@/store/cli-proxy-store'
 
 /**
  * Configuration for the usage query hook
@@ -84,11 +86,14 @@ export function useUsageQuery(
   // Validate config - only enable query if valid
   const isConfigValid = validateConfig(url, secret)
   const shouldEnable = enabled !== undefined ? enabled : isConfigValid
+  
+  const setConnectionStatus = useCLIProxyStore(state => state.setConnectionStatus)
 
-  return useQuery<UsageResponse, Error>({
+  const query = useQuery<UsageResponse, Error>({
     queryKey: USAGE_QUERY_KEY,
     queryFn: async () => {
-      return await fetchUsage(url, secret, useBearer)
+      // Always use Bearer token authentication
+      return await fetchUsage(url, secret, true)
     },
     // Stale time: data is fresh for 2 seconds
     staleTime: DEFAULT_STALE_TIME,
@@ -106,6 +111,21 @@ export function useUsageQuery(
     retry: 3,
     retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
   })
+
+  // Update connection status in store based on query state
+  useEffect(() => {
+    if (shouldEnable) {
+      if (query.isSuccess) {
+        console.log('[useUsageQuery] Connection successful, updating store')
+        setConnectionStatus({ isConnected: true, isError: false })
+      } else if (query.isError) {
+        console.log('[useUsageQuery] Connection error, updating store:', query.error)
+        setConnectionStatus({ isConnected: false, isError: true })
+      }
+    }
+  }, [query.isSuccess, query.isError, shouldEnable, setConnectionStatus, query.error])
+
+  return query
 }
 
 /**

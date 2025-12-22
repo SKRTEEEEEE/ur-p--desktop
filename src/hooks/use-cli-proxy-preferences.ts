@@ -23,33 +23,44 @@ export function useCLIProxyPreferences() {
   })
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
+  const [hasLoaded, setHasLoaded] = useState(false)
 
   // Load preferences on mount
   useEffect(() => {
     const loadPreferences = async () => {
+      console.log('[useCLIProxyPreferences] Loading preferences from disk...')
       try {
         const result = await commands.loadPreferences()
+        console.log('[useCLIProxyPreferences] Load result:', result)
         if (result.status === 'ok') {
           const config = {
             enabled: result.data.cli_proxy_enabled,
             url: result.data.cli_proxy_url || '',
             key: result.data.cli_proxy_key || '',
           }
+          console.log('[useCLIProxyPreferences] Loaded config:', {
+            enabled: config.enabled,
+            url: config.url,
+            hasKey: !!config.key,
+          })
           setPreferences(config)
           // Update global store
           setStoreConfig(config)
+          setHasLoaded(true)
         }
       } catch (error) {
         logger.error('Failed to load CLI Proxy preferences', { error })
+        console.error('[useCLIProxyPreferences] Load failed:', error)
       } finally {
         setIsLoading(false)
+        setHasLoaded(true)
       }
     }
 
     loadPreferences()
   }, [setStoreConfig])
 
-  // Save preferences
+  // Save preferences  
   const savePreferences = async (
     newPrefs: Partial<CLIProxyPreferences>
   ): Promise<boolean> => {
@@ -115,6 +126,7 @@ export function useCLIProxyPreferences() {
     preferences,
     isLoading,
     isSaving,
+    hasLoaded,
     savePreferences,
   }
 }

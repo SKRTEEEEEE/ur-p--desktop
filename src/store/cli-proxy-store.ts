@@ -13,6 +13,9 @@ interface CLIProxyStore {
   url: string
   key: string
   
+  // Loading state
+  isConfigLoaded: boolean
+  
   // Connection status
   isConnected: boolean
   isError: boolean
@@ -29,15 +32,24 @@ export const useCLIProxyStore = create<CLIProxyStore>()(
       enabled: false,
       url: '',
       key: '',
+      isConfigLoaded: false,
       isConnected: false,
       isError: false,
       
       // Actions
-      setConfig: config =>
-        set(config, undefined, 'setConfig'),
+      setConfig: config => {
+        console.log('[cli-proxy-store] setConfig called:', {
+          enabled: config.enabled,
+          url: config.url,
+          hasKey: !!config.key,
+        })
+        set({ ...config, isConfigLoaded: true }, undefined, 'setConfig')
+      },
       
-      setConnectionStatus: status =>
-        set(status, undefined, 'setConnectionStatus'),
+      setConnectionStatus: status => {
+        console.log('[cli-proxy-store] setConnectionStatus called:', status)
+        set(status, undefined, 'setConnectionStatus')
+      },
     }),
     {
       name: 'cli-proxy-store',
