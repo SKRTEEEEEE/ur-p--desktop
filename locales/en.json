@@ -178,5 +178,22 @@
   "statusBar.predictionsToday": "{{count}} predictions today",
   "statusBar.accuracy": "{{percent}}% accuracy",
   "statusBar.docsLink": "Docs",
-  "statusBar.version": "v{{version}}"
+  "statusBar.version": "v{{version}}",
+
+  "cliproxy.dashboard.title": "Token Usage",
+  "cliproxy.dashboard.lastUpdated": "Last updated",
+  "cliproxy.dashboard.refresh": "Refresh",
+  "cliproxy.dashboard.error": "Failed to load usage data",
+  "cliproxy.dashboard.errorDesc": "Check your proxy URL and API key configuration",
+  "cliproxy.dashboard.noConfig": "Configuration required",
+  "cliproxy.dashboard.noConfigDesc": "Configure your CLIProxy URL and API key in preferences",
+
+  "cliproxy.stats.totalRequests": "Total Requests",
+  "cliproxy.stats.inputTokens": "Input Tokens",
+  "cliproxy.stats.outputTokens": "Output Tokens",
+  "cliproxy.stats.cacheRead": "Cache Read",
+  "cliproxy.stats.cacheReadDesc": "Cost savings",
+  "cliproxy.stats.cacheCreation": "Cache Creation",
+  "cliproxy.stats.estimatedCost": "Estimated Cost",
+  "cliproxy.stats.costDisclaimer": "Based on Claude Sonnet 4 pricing"
 }
