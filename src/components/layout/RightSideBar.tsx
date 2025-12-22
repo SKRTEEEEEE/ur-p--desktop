@@ -39,51 +39,221 @@ interface RightSideBarProps {
   isReceivingEvents?: boolean
 }
 
-// Generate session-specific mock events
+// Generate session-specific mock events with unique content per session
 function generateSessionEvents(sessionId: string | null): FeedEvent[] {
-  const baseEvents: FeedEvent[] = [
-    {
-      id: '1',
-      type: 'command',
-      timestamp: new Date().toLocaleTimeString(),
-      content: `> [${sessionId || 'default'}] npm install`,
-    },
-    {
-      id: '2',
-      type: 'output',
-      timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
-      content: 'added 5 packages in 2.1s',
-      metadata: { duration: '2.1s', exitCode: 0 },
-    },
-    {
-      id: '3',
-      type: 'command',
-      timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
-      content: `> git checkout -b feature/${sessionId?.substring(0, 8) || 'feature'}`,
-    },
-    {
-      id: '4',
-      type: 'output',
-      timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
-      content: `Switched to new branch 'feature/${sessionId?.substring(0, 8) || 'feature'}'`,
-      metadata: { duration: '0.05s', exitCode: 0 },
-    },
-    {
-      id: '5',
-      type: 'command',
-      timestamp: new Date(Date.now() - 10000).toLocaleTimeString(),
-      content: `> npm run test:${sessionId?.substring(0, 4) || 'unit'}`,
-    },
-    {
-      id: '6',
-      type: 'output',
-      timestamp: new Date(Date.now() - 15000).toLocaleTimeString(),
-      content: 'PASS  src/__tests__/index.test.ts',
-      metadata: { duration: '2.1s', exitCode: 0 },
-    },
+  // Different event variants for each session
+  const eventVariants = [
+    // Session 1 - Poetry themed
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> poetry install --with dev',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '📜 Installing dependencies from poetry.lock...\n✨ "Code is poetry" - WordPress',
+        metadata: { duration: '1.8s', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> git commit -m "feat: add sonnets to codebase"',
+      },
+      {
+        id: '4',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '[main a4e5f12] feat: add sonnets to codebase\n 14 files changed, 140 insertions(+)',
+        metadata: { duration: '0.3s', exitCode: 0 },
+      },
+    ],
+    // Session 2 - Cargo/Shipping themed
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> cargo build --release',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '🚢 Compiling shipping-manifest v2.0.0\n📦 Packaging 42 crates...',
+        metadata: { duration: '12.4s', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> docker load < container-shipment-4521.tar',
+      },
+      {
+        id: '4',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: 'Loaded image: warehouse/legacy-code:v3.2.1\nStatus: En tránsito a producción',
+        metadata: { duration: '8.1s', exitCode: 0 },
+      },
+    ],
+    // Session 3 - Angry developer
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> rm -rf node_modules',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '💀 Eliminando la mierda de node_modules...\n✅ 847MB liberados. Por fin.',
+        metadata: { duration: '45.2s', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> git push --force origin main',
+      },
+      {
+        id: '4',
+        type: 'error' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '❌ ERROR: force push rejected\n⚠️  Protected branch. Y menos mal, tío.',
+        metadata: { duration: '0.5s', exitCode: 1 },
+      },
+    ],
+    // Session 4 - Food themed
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> npm run bake:production',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '🍕 Precalentando el horno a 180°C...\n✨ Horneando build en 3... 2... 1...',
+        metadata: { duration: '3.0s', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> chef serve --hot --with-sauce',
+      },
+      {
+        id: '4',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '🍽️  Servidor listo en http://localhost:3000\n🔥 Plato caliente y listo para servir',
+        metadata: { duration: '1.2s', exitCode: 0 },
+      },
+    ],
+    // Session 5 - Animals themed
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> git checkout -b feature/lion-taming',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '🦁 Switched to new branch feature/lion-taming\n⚠️  Warning: This branch bites',
+        metadata: { duration: '0.1s', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> octopus merge --all-branches',
+      },
+      {
+        id: '4',
+        type: 'error' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '🐙 ERROR: Too many tentacles (8 conflicts found)\n🦑 El pulpo se ha rebelado',
+        metadata: { duration: '2.3s', exitCode: 1 },
+      },
+    ],
+    // Session 6 - Philosophy
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> philosophical-compiler --optimize-existence',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '🤔 ¿Compilar o no compilar? Esa es la cuestión.\n✨ El código existe, luego es ejecutado',
+        metadata: { duration: '∞', exitCode: 42 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> npm run contemplate-life',
+      },
+      {
+        id: '4',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '🧘 El sentido de la vida: 42 tests pasando\n📿 Nirvana alcanzado: 0 bugs',
+        metadata: { duration: '7.7s', exitCode: 0 },
+      },
+    ],
+    // Session 7 - Sci-Fi
+    [
+      {
+        id: '1',
+        type: 'command' as const,
+        timestamp: new Date().toLocaleTimeString(),
+        content: '> quantum-deploy --destination=mars',
+      },
+      {
+        id: '2',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
+        content: '🚀 Teletransportando código a Marte...\n⚛️  Entrelazamiento cuántico exitoso',
+        metadata: { duration: '8.3 minutos-luz', exitCode: 0 },
+      },
+      {
+        id: '3',
+        type: 'command' as const,
+        timestamp: new Date(Date.now() - 5000).toLocaleTimeString(),
+        content: '> docker ps --filter "name=matrix-*"',
+      },
+      {
+        id: '4',
+        type: 'output' as const,
+        timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
+        content: '🔴 container: matrix-simulation (¿realidad?)\n💊 Status: Running... wake up, Neo',
+        metadata: { duration: '1999ms', exitCode: 0 },
+      },
+    ],
   ]
+
+  // Extract session number from ID
+  const sessionMatch = sessionId?.match(/session-(\d+)/)
+  const sessionNum = sessionMatch ? parseInt(sessionMatch[1]) : 1
+  const variantIndex = (sessionNum - 1) % eventVariants.length
   
-  return baseEvents
+  return eventVariants[variantIndex]
 }
 
 export function RightSideBar({
