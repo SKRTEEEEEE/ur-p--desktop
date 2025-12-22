@@ -56,7 +56,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '2',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
-        content: '📜 Installing dependencies from poetry.lock...\n✨ "Code is poetry" - WordPress',
+        content:
+          '📜 Installing dependencies from poetry.lock...\n✨ "Code is poetry" - WordPress',
         metadata: { duration: '1.8s', exitCode: 0 },
       },
       {
@@ -69,7 +70,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '4',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
-        content: '[main a4e5f12] feat: add sonnets to codebase\n 14 files changed, 140 insertions(+)',
+        content:
+          '[main a4e5f12] feat: add sonnets to codebase\n 14 files changed, 140 insertions(+)',
         metadata: { duration: '0.3s', exitCode: 0 },
       },
     ],
@@ -85,7 +87,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '2',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
-        content: '🚢 Compiling shipping-manifest v2.0.0\n📦 Packaging 42 crates...',
+        content:
+          '🚢 Compiling shipping-manifest v2.0.0\n📦 Packaging 42 crates...',
         metadata: { duration: '12.4s', exitCode: 0 },
       },
       {
@@ -98,7 +101,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '4',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
-        content: 'Loaded image: warehouse/legacy-code:v3.2.1\nStatus: En tránsito a producción',
+        content:
+          'Loaded image: warehouse/legacy-code:v3.2.1\nStatus: En tránsito a producción',
         metadata: { duration: '8.1s', exitCode: 0 },
       },
     ],
@@ -114,7 +118,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '2',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
-        content: '💀 Eliminando la mierda de node_modules...\n✅ 847MB liberados. Por fin.',
+        content:
+          '💀 Eliminando la mierda de node_modules...\n✅ 847MB liberados. Por fin.',
         metadata: { duration: '45.2s', exitCode: 0 },
       },
       {
@@ -127,7 +132,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '4',
         type: 'error' as const,
         timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
-        content: '❌ ERROR: force push rejected\n⚠️  Protected branch. Y menos mal, tío.',
+        content:
+          '❌ ERROR: force push rejected\n⚠️  Protected branch. Y menos mal, tío.',
         metadata: { duration: '0.5s', exitCode: 1 },
       },
     ],
@@ -143,7 +149,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '2',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
-        content: '🍕 Precalentando el horno a 180°C...\n✨ Horneando build en 3... 2... 1...',
+        content:
+          '🍕 Precalentando el horno a 180°C...\n✨ Horneando build en 3... 2... 1...',
         metadata: { duration: '3.0s', exitCode: 0 },
       },
       {
@@ -156,7 +163,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '4',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
-        content: '🍽️  Servidor listo en http://localhost:3000\n🔥 Plato caliente y listo para servir',
+        content:
+          '🍽️  Servidor listo en http://localhost:3000\n🔥 Plato caliente y listo para servir',
         metadata: { duration: '1.2s', exitCode: 0 },
       },
     ],
@@ -172,7 +180,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '2',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
-        content: '🦁 Switched to new branch feature/lion-taming\n⚠️  Warning: This branch bites',
+        content:
+          '🦁 Switched to new branch feature/lion-taming\n⚠️  Warning: This branch bites',
         metadata: { duration: '0.1s', exitCode: 0 },
       },
       {
@@ -185,7 +194,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '4',
         type: 'error' as const,
         timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
-        content: '🐙 ERROR: Too many tentacles (8 conflicts found)\n🦑 El pulpo se ha rebelado',
+        content:
+          '🐙 ERROR: Too many tentacles (8 conflicts found)\n🦑 El pulpo se ha rebelado',
         metadata: { duration: '2.3s', exitCode: 1 },
       },
     ],
@@ -201,7 +211,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '2',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
-        content: '🤔 ¿Compilar o no compilar? Esa es la cuestión.\n✨ El código existe, luego es ejecutado',
+        content:
+          '🤔 ¿Compilar o no compilar? Esa es la cuestión.\n✨ El código existe, luego es ejecutado',
         metadata: { duration: '∞', exitCode: 42 },
       },
       {
@@ -214,7 +225,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '4',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
-        content: '🧘 El sentido de la vida: 42 tests pasando\n📿 Nirvana alcanzado: 0 bugs',
+        content:
+          '🧘 El sentido de la vida: 42 tests pasando\n📿 Nirvana alcanzado: 0 bugs',
         metadata: { duration: '7.7s', exitCode: 0 },
       },
     ],
@@ -230,7 +242,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '2',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 1000).toLocaleTimeString(),
-        content: '🚀 Teletransportando código a Marte...\n⚛️  Entrelazamiento cuántico exitoso',
+        content:
+          '🚀 Teletransportando código a Marte...\n⚛️  Entrelazamiento cuántico exitoso',
         metadata: { duration: '8.3 minutos-luz', exitCode: 0 },
       },
       {
@@ -243,7 +256,8 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
         id: '4',
         type: 'output' as const,
         timestamp: new Date(Date.now() - 6000).toLocaleTimeString(),
-        content: '🔴 container: matrix-simulation (¿realidad?)\n💊 Status: Running... wake up, Neo',
+        content:
+          '🔴 container: matrix-simulation (¿realidad?)\n💊 Status: Running... wake up, Neo',
         metadata: { duration: '1999ms', exitCode: 0 },
       },
     ],
@@ -253,7 +267,7 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
   const sessionMatch = sessionId?.match(/session-(\d+)/)
   const sessionNum = sessionMatch ? parseInt(sessionMatch[1] || '1') : 1
   const variantIndex = (sessionNum - 1) % eventVariants.length
-  
+
   const selectedVariant = eventVariants[variantIndex]
   return selectedVariant || []
 }
@@ -278,7 +292,7 @@ export function RightSideBar({
     () => generateSessionEvents(selectedSessionId),
     [selectedSessionId]
   )
-  
+
   const displayEvents = events || sessionEvents
 
   // Auto-scroll to bottom
@@ -295,6 +309,40 @@ export function RightSideBar({
         className={cn('flex h-full flex-col border-l bg-background', className)}
       >
         {children}
+      </div>
+    )
+  }
+
+  // Show different content for CLI Proxy API
+  if (currentApp === 'cli-proxy-api') {
+    return (
+      <div
+        data-testid="right-sidebar"
+        className={cn('flex h-full flex-col border-l bg-background', className)}
+      >
+        <div className="flex h-full flex-col items-center justify-center p-8 text-center">
+          <h3 className="text-lg font-semibold mb-2">Proxy Logs</h3>
+          <p className="text-sm text-muted-foreground">
+            Logs de actividad del proxy próximamente
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  // Show different content for Agent666
+  if (currentApp === 'agent666') {
+    return (
+      <div
+        data-testid="right-sidebar"
+        className={cn('flex h-full flex-col border-l bg-background', className)}
+      >
+        <div className="flex h-full flex-col items-center justify-center p-8 text-center">
+          <h3 className="text-lg font-semibold mb-2">Agent666 Logs</h3>
+          <p className="text-sm text-muted-foreground">
+            Logs de automatización próximamente
+          </p>
+        </div>
       </div>
     )
   }
@@ -360,13 +408,15 @@ export function RightSideBar({
             Sesión ID: {selectedSessionId || 'ninguna'}
           </span>
         </div>
-        
+
         {/* Title - Full width */}
         <div className="mb-3 flex items-center gap-2">
           <h2 className="text-lg font-semibold">
-            {currentApp === 'agent666' ? 'Agent666 Events' : 
-             currentApp === 'cli-proxy-api' ? 'API Logs' : 
-             t('layout.liveFeed.title')}
+            {currentApp === 'agent666'
+              ? 'Agent666 Events'
+              : currentApp === 'cli-proxy-api'
+                ? 'API Logs'
+                : t('layout.liveFeed.title')}
           </h2>
           {isReceivingEvents && (
             <div
