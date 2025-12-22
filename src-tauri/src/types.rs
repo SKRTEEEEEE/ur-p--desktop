@@ -33,6 +33,15 @@ pub struct AppPreferences {
     /// User's preferred language (e.g., "en", "es", "de")
     /// If None, uses system locale detection
     pub language: Option<String>,
+    /// Whether CLI Proxy API integration is enabled
+    #[serde(default)]
+    pub cli_proxy_enabled: bool,
+    /// CLI Proxy API endpoint URL (e.g., "http://localhost:8317")
+    #[serde(default)]
+    pub cli_proxy_url: Option<String>,
+    /// CLI Proxy API management key for authentication
+    #[serde(default)]
+    pub cli_proxy_key: Option<String>,
 }
 
 impl Default for AppPreferences {
@@ -41,6 +50,9 @@ impl Default for AppPreferences {
             theme: "system".to_string(),
             quick_pane_shortcut: None, // None means use default
             language: None,            // None means use system locale
+            cli_proxy_enabled: false,
+            cli_proxy_url: None,
+            cli_proxy_key: None,
         }
     }
 }

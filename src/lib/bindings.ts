@@ -196,7 +196,19 @@ quick_pane_shortcut: string | null;
  * User's preferred language (e.g., "en", "es", "de")
  * If None, uses system locale detection
  */
-language: string | null }
+language: string | null; 
+/**
+ * Whether CLI Proxy API integration is enabled
+ */
+cli_proxy_enabled?: boolean; 
+/**
+ * CLI Proxy API endpoint URL (e.g., "http://localhost:8317")
+ */
+cli_proxy_url?: string | null; 
+/**
+ * CLI Proxy API management key for authentication
+ */
+cli_proxy_key?: string | null }
 export type JsonValue = null | boolean | number | string | JsonValue[] | Partial<{ [key in string]: JsonValue }>
 /**
  * Error types for recovery operations (typed for frontend matching)
