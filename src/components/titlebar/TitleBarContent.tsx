@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useUIStore } from '@/store/ui-store'
+import { useAppStore } from '@/store/app-store'
 import { executeCommand, useCommandContext } from '@/lib/commands'
+import { cn } from '@/lib/utils'
+import type { AppId } from '@/types/app'
 import {
   PanelLeft,
   PanelLeftClose,
@@ -11,16 +14,23 @@ import {
 } from 'lucide-react'
 
 /**
- * Left-side toolbar actions (sidebar toggle).
+ * Left-side toolbar actions (sidebar toggle + app navigation).
  * Place this after window controls on macOS, or at the start on Windows/Linux.
  */
 export function TitleBarLeftActions() {
   const { t } = useTranslation()
   const leftSidebarVisible = useUIStore(state => state.leftSidebarVisible)
   const toggleLeftSidebar = useUIStore(state => state.toggleLeftSidebar)
+  const currentApp = useAppStore(state => state.currentApp)
+  const setCurrentApp = useAppStore(state => state.setCurrentApp)
+
+  const handleAppChange = (appId: AppId) => {
+    console.log('[TitleBar] Switching to app:', appId)
+    setCurrentApp(appId)
+  }
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-2">
       <Button
         onClick={toggleLeftSidebar}
         variant="ghost"
@@ -38,6 +48,39 @@ export function TitleBarLeftActions() {
           <PanelLeft className="h-3 w-3" />
         )}
       </Button>
+
+      {/* App Navigation Buttons */}
+      <div className="ml-2 flex items-center gap-1">
+        {(['ur-p', 'agent666', 'cli-proxy-api'] as const).map(appId => {
+          const isCurrent = appId === currentApp
+          const borderColors = {
+            'ur-p': 'border-green-500',
+            agent666: 'border-yellow-500',
+            'cli-proxy-api': 'border-yellow-500',
+          }
+          const appNames = {
+            'ur-p': 'UR-P',
+            agent666: 'Agent666',
+            'cli-proxy-api': 'CLI Proxy',
+          }
+          return (
+            <button
+              key={appId}
+              onClick={() => !isCurrent && handleAppChange(appId)}
+              disabled={isCurrent}
+              className={cn(
+                'rounded border px-2 py-0.5 text-xs font-medium transition-all',
+                borderColors[appId],
+                isCurrent
+                  ? 'bg-accent cursor-default'
+                  : 'hover:bg-accent/50 cursor-pointer'
+              )}
+            >
+              {appNames[appId]}
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }
