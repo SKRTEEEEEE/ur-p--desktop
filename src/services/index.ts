@@ -27,6 +27,21 @@ export {
   getFeedStatus,
 } from './feedService'
 
+// CLIProxy service
+export {
+  buildUrl,
+  buildHeaders,
+  fetchUsage,
+  validateConfig,
+  CLIProxyError,
+  useUsageQuery,
+  hasUsageData,
+  DEFAULT_POLLING_INTERVAL,
+  DEFAULT_STALE_TIME,
+  USAGE_QUERY_KEY,
+  type UseUsageQueryConfig,
+} from './cliproxy'
+
 // Types
 export type {
   ServiceResponse,
