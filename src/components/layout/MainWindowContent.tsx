@@ -406,17 +406,65 @@ export function MainWindowContent({
       <div className="shrink-0 border-b bg-blue-900/10 p-3 text-sm font-semibold text-blue-100">
         Sesión: {selectedSession?.title || 'Sin seleccionar'}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="min-h-0 flex-1">
         {(() => {
           console.log('[MainWindowContent] Rendering, currentApp =', currentApp)
+
+          // Always render PredictionPanel, but with custom children for CLI Proxy
           if (currentApp === 'cli-proxy-api') {
-            console.log('[MainWindowContent] Rendering CLIProxyDashboard')
+            console.log(
+              '[MainWindowContent] Rendering CLIProxyDashboard inside PredictionPanel'
+            )
             return (
-              <CLIProxyDashboard
-                proxyUrl="http://100.105.212.98:8317"
-                secret=""
-                pollingInterval={5000}
-              />
+              <PredictionPanel
+                currentApp={currentApp}
+                onAppChange={handleAppChange}
+                context={sessionContext}
+              >
+                <div className="flex h-full flex-col overflow-hidden bg-background">
+                  {/* Header with navigation tabs (from PredictionPanel default) */}
+                  <div className="shrink-0 border-b p-4">
+                    <div className="mb-4 flex items-center gap-2">
+                      {(['ur-p', 'agent666', 'cli-proxy-api'] as const).map(
+                        appId => {
+                          const isCurrent = appId === currentApp
+                          const borderColors = {
+                            'ur-p': 'border-green-500',
+                            agent666: 'border-yellow-500',
+                            'cli-proxy-api': 'border-yellow-500',
+                          }
+                          return (
+                            <button
+                              key={appId}
+                              onClick={() =>
+                                !isCurrent && handleAppChange(appId)
+                              }
+                              disabled={isCurrent}
+                              className={`rounded-md border-2 px-4 py-2 text-sm font-medium transition-all ${borderColors[appId]} ${isCurrent ? 'bg-accent cursor-default' : 'hover:bg-accent/50 cursor-pointer'}`}
+                            >
+                              {appId === 'ur-p'
+                                ? 'UR-P'
+                                : appId === 'agent666'
+                                  ? 'Agent666'
+                                  : 'CLI Proxy API'}
+                            </button>
+                          )
+                        }
+                      )}
+                    </div>
+                    <h2 className="text-2xl font-bold">CLI Proxy API</h2>
+                  </div>
+
+                  {/* Dashboard content */}
+                  <div className="min-h-0 flex-1 overflow-auto">
+                    <CLIProxyDashboard
+                      proxyUrl="http://100.105.212.98:8317"
+                      secret=""
+                      pollingInterval={5000}
+                    />
+                  </div>
+                </div>
+              </PredictionPanel>
             )
           } else {
             console.log('[MainWindowContent] Rendering PredictionPanel')
