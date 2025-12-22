@@ -34,10 +34,10 @@ export function createSystemStatus(
         borderColor: '#eab308', // yellow-500
       },
       {
-        id: 'cli-proxy',
+        id: 'cli-proxy-api',
         name: 'CLI Proxy API',
-        status: 'disabled',
-        borderColor: '#ef4444', // red-500
+        status: 'enabled',
+        borderColor: '#22c55e', // green-500
       },
     ],
     timestamp: new Date(),
