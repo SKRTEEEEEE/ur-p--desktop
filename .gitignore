@@ -25,3 +25,6 @@ jscpd-report
 *.njsproj
 *.sln
 *.sw?
+
+# Agent666 task files
+docs/task/*

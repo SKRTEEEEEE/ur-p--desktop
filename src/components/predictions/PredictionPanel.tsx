@@ -113,47 +113,13 @@ export function PredictionPanel({
     >
       {/* Header */}
       <div className="shrink-0 border-b p-4" data-testid="panel-header">
-        {/* App Navigation Tabs */}
-        <div className="mb-4 flex items-center gap-2">
-          {(['ur-p', 'agent666', 'cli-proxy-api'] as AppId[]).map(appId => {
-            const app = APPS[appId]
-            const status = getAppStatus(appId)
-            const borderColor = getAppBorderColor(status)
-            const isCurrent = status === 'current'
-            const isDisabled = status === 'disabled'
-
-            return (
-              <button
-                key={appId}
-                onClick={() =>
-                  !isCurrent && !isDisabled && onAppChange?.(appId)
-                }
-                disabled={isCurrent || isDisabled}
-                className={cn(
-                  'rounded-md border-2 px-4 py-2 text-sm font-medium transition-all',
-                  borderColor,
-                  isCurrent && 'bg-accent cursor-default',
-                  isDisabled && 'opacity-50 cursor-not-allowed',
-                  !isCurrent &&
-                    !isDisabled &&
-                    'hover:bg-accent/50 cursor-pointer'
-                )}
-                data-testid={`app-tab-${appId}`}
-                title={app.description}
-              >
-                {app.name}
-              </button>
-            )
-          })}
-        </div>
-
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-2xl font-bold">
             {currentApp === 'agent666'
-              ? 'Agent666 Dashboard'
+              ? 'Dashboard'
               : currentApp === 'cli-proxy-api'
-                ? 'CLI Proxy API'
-                : 'UR-P Predictions'}
+                ? 'Token Usage'
+                : 'Predictions'}
           </h2>
           {onRefresh && currentApp === 'ur-p' && (
             <Button

@@ -142,18 +142,18 @@ interface TitleBarTitleProps {
 /**
  * Centered title for the title bar.
  * Uses absolute positioning to stay centered regardless of other content.
- * Now shows current app name dynamically.
+ * Shows "ur-p - [App Name]" format.
  */
 export function TitleBarTitle({ title = 'Tauri App' }: TitleBarTitleProps) {
   const currentApp = useAppStore(state => state.currentApp)
 
-  const appTitles = {
-    'ur-p': 'UR-P',
+  const appNames = {
+    'ur-p': 'Predictions',
     agent666: 'Agent666',
     'cli-proxy-api': 'CLI Proxy API',
   }
 
-  const displayTitle = appTitles[currentApp] || title
+  const displayTitle = `ur-p - ${appNames[currentApp] || title}`
 
   return (
     <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">

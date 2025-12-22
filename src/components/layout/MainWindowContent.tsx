@@ -412,56 +412,13 @@ export function MainWindowContent({
 
           // Render custom content for CLI Proxy API with navigation header
           if (currentApp === 'cli-proxy-api') {
-            console.log(
-              '[MainWindowContent] Rendering CLIProxyDashboard with nav'
-            )
-            console.log('[MainWindowContent] Creating header and dashboard structure')
+            console.log('[MainWindowContent] Rendering CLIProxyDashboard')
             return (
-              <div className="flex h-full w-full flex-col overflow-hidden bg-background">
-                {/* Header with navigation tabs - FIXED AT TOP */}
-                <div className="shrink-0 border-b p-4 bg-blue-500/10" style={{minHeight: '100px'}}>
-                  <div className="mb-4 flex items-center gap-2">
-                    {(['ur-p', 'agent666', 'cli-proxy-api'] as const).map(
-                      appId => {
-                        const isCurrent = appId === currentApp
-                        const borderColors = {
-                          'ur-p': 'border-green-500',
-                          agent666: 'border-yellow-500',
-                          'cli-proxy-api': 'border-yellow-500',
-                        }
-                        console.log(`[MainWindowContent] Rendering button for ${appId}, isCurrent:`, isCurrent)
-                        return (
-                          <button
-                            key={appId}
-                            onClick={() => {
-                              console.log(`[MainWindowContent] Button clicked: ${appId}`)
-                              !isCurrent && handleAppChange(appId)
-                            }}
-                            disabled={isCurrent}
-                            className={`rounded-md border-2 px-4 py-2 text-sm font-medium transition-all ${borderColors[appId]} ${isCurrent ? 'bg-accent cursor-default' : 'hover:bg-accent/50 cursor-pointer'}`}
-                          >
-                            {appId === 'ur-p'
-                              ? 'UR-P'
-                              : appId === 'agent666'
-                                ? 'Agent666'
-                                : 'CLI Proxy API'}
-                          </button>
-                        )
-                      }
-                    )}
-                  </div>
-                  <h2 className="text-2xl font-bold">CLI Proxy API Dashboard</h2>
-                </div>
-
-                {/* Dashboard content - SCROLLABLE */}
-                <div className="flex-1 overflow-y-auto">
-                  <CLIProxyDashboard
-                    proxyUrl="http://100.105.212.98:8317"
-                    secret=""
-                    pollingInterval={5000}
-                  />
-                </div>
-              </div>
+              <CLIProxyDashboard
+                proxyUrl="http://100.105.212.98:8317"
+                secret=""
+                pollingInterval={5000}
+              />
             )
           } else {
             console.log('[MainWindowContent] Rendering PredictionPanel')
