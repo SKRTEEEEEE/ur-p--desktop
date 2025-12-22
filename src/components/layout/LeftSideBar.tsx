@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
 import { SessionList } from '@/components/sessions'
+import { RepositoryList } from '@/components/repositories/RepositoryList'
 import { useSessionStore } from '@/store/session-store'
+import { useRepositoryStore } from '@/store/repository-store'
 import { useAppStore } from '@/store/app-store'
 import { mockSessions } from '@/mocks/sessions'
+import { MOCK_REPOSITORIES } from '@/mocks/repositories'
 import { cn } from '@/lib/utils'
 
 interface LeftSideBarProps {
@@ -19,6 +22,8 @@ interface LeftSideBarProps {
 export function LeftSideBar({ children, className }: LeftSideBarProps) {
   const setSessions = useSessionStore(state => state.setSessions)
   const selectSession = useSessionStore(state => state.selectSession)
+  const setRepositories = useRepositoryStore(state => state.setRepositories)
+  const selectRepository = useRepositoryStore(state => state.selectRepository)
   const currentApp = useAppStore(state => state.currentApp)
 
   // Load mock sessions on mount and auto-select the first/active session
@@ -33,6 +38,19 @@ export function LeftSideBar({ children, className }: LeftSideBarProps) {
       selectSession(sessionToSelect.id)
     }
   }, [setSessions, selectSession])
+
+  // Load mock repositories on mount and auto-select the first/working repository
+  useEffect(() => {
+    setRepositories(MOCK_REPOSITORIES)
+
+    // Auto-select: prefer working repository, otherwise first repository
+    const workingRepo = MOCK_REPOSITORIES.find(r => r.status === 'working')
+    const repoToSelect = workingRepo || MOCK_REPOSITORIES[0]
+
+    if (repoToSelect) {
+      selectRepository(repoToSelect.id)
+    }
+  }, [setRepositories, selectRepository])
 
   if (children) {
     return (
@@ -58,14 +76,7 @@ export function LeftSideBar({ children, className }: LeftSideBarProps) {
           </div>
         )
       case 'agent666':
-        return (
-          <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-            <h3 className="text-lg font-semibold mb-2">Agent666 Tasks</h3>
-            <p className="text-sm text-muted-foreground">
-              Lista de tareas automatizadas próximamente
-            </p>
-          </div>
-        )
+        return <RepositoryList />
       case 'ur-p':
       default:
         return <SessionList />
