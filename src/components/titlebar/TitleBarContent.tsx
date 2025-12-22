@@ -11,6 +11,9 @@ import {
   PanelRight,
   PanelRightClose,
   Settings,
+  ShieldUser,
+  SendToBack,
+  CircleGauge,
 } from 'lucide-react'
 
 /**
@@ -63,19 +66,27 @@ export function TitleBarLeftActions() {
             agent666: 'Agent666',
             'cli-proxy-api': 'CLI Proxy',
           }
+          const appIcons = {
+            'ur-p': ShieldUser,
+            agent666: SendToBack,
+            'cli-proxy-api': CircleGauge,
+          }
+          const Icon = appIcons[appId]
+          
           return (
             <button
               key={appId}
               onClick={() => !isCurrent && handleAppChange(appId)}
               disabled={isCurrent}
               className={cn(
-                'rounded border px-2 py-0.5 text-xs font-medium transition-all',
+                'flex items-center gap-1 rounded border px-2 py-0.5 text-xs font-medium transition-all',
                 borderColors[appId],
                 isCurrent
                   ? 'bg-accent cursor-default'
                   : 'hover:bg-accent/50 cursor-pointer'
               )}
             >
+              <Icon className="h-3 w-3" />
               {appNames[appId]}
             </button>
           )
