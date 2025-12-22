@@ -36,11 +36,18 @@ export function MainWindowContent({
   // Handle app change
   const handleAppChange = useCallback(
     (appId: AppId) => {
+      console.log('[MainWindowContent] App change requested:', appId)
       setCurrentAppGlobal(appId)
-      console.log('Switching to app:', appId)
+      console.log('[MainWindowContent] Store updated to:', appId)
     },
     [setCurrentAppGlobal]
   )
+
+  // Debug: Log current app state
+  useEffect(() => {
+    console.log('[MainWindowContent] Current app:', currentApp)
+    console.log('[MainWindowContent] Selected session:', selectedSessionId)
+  }, [currentApp, selectedSessionId])
 
   // Get predictions for current session - generate completely different data per session
   const currentPredictions = useMemo(() => {
@@ -400,23 +407,32 @@ export function MainWindowContent({
         Sesión: {selectedSession?.title || 'Sin seleccionar'}
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
-        {currentApp === 'cli-proxy-api' ? (
-          <CLIProxyDashboard
-            proxyUrl="http://100.105.212.98:8317"
-            secret=""
-            pollingInterval={5000}
-          />
-        ) : (
-          <PredictionPanel
-            predictions={currentPredictions}
-            context={sessionContext}
-            onFeedback={handleFeedback}
-            onSendToAgent={handleSendToAgent}
-            onRefresh={handleRefresh}
-            currentApp={currentApp}
-            onAppChange={handleAppChange}
-          />
-        )}
+        {(() => {
+          console.log('[MainWindowContent] Rendering, currentApp =', currentApp)
+          if (currentApp === 'cli-proxy-api') {
+            console.log('[MainWindowContent] Rendering CLIProxyDashboard')
+            return (
+              <CLIProxyDashboard
+                proxyUrl="http://100.105.212.98:8317"
+                secret=""
+                pollingInterval={5000}
+              />
+            )
+          } else {
+            console.log('[MainWindowContent] Rendering PredictionPanel')
+            return (
+              <PredictionPanel
+                predictions={currentPredictions}
+                context={sessionContext}
+                onFeedback={handleFeedback}
+                onSendToAgent={handleSendToAgent}
+                onRefresh={handleRefresh}
+                currentApp={currentApp}
+                onAppChange={handleAppChange}
+              />
+            )
+          }
+        })()}
       </div>
     </main>
   )
