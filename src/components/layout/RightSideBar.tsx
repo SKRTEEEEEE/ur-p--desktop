@@ -250,10 +250,11 @@ function generateSessionEvents(sessionId: string | null): FeedEvent[] {
 
   // Extract session number from ID
   const sessionMatch = sessionId?.match(/session-(\d+)/)
-  const sessionNum = sessionMatch ? parseInt(sessionMatch[1]) : 1
+  const sessionNum = sessionMatch ? parseInt(sessionMatch[1] || '1') : 1
   const variantIndex = (sessionNum - 1) % eventVariants.length
   
-  return eventVariants[variantIndex]
+  const selectedVariant = eventVariants[variantIndex]
+  return selectedVariant || []
 }
 
 export function RightSideBar({
@@ -357,20 +358,22 @@ export function RightSideBar({
             Sesión ID: {selectedSessionId || 'ninguna'}
           </span>
         </div>
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">
-              {t('layout.liveFeed.title')}
-            </h2>
-            {isReceivingEvents && (
-              <div
-                data-testid="live-indicator"
-                className="h-2 w-2 animate-pulse rounded-full bg-green-500"
-              />
-            )}
-          </div>
+        
+        {/* Title - Full width */}
+        <div className="mb-3 flex items-center gap-2">
+          <h2 className="text-lg font-semibold">
+            {t('layout.liveFeed.title')}
+          </h2>
+          {isReceivingEvents && (
+            <div
+              data-testid="live-indicator"
+              className="h-2 w-2 animate-pulse rounded-full bg-green-500"
+            />
+          )}
+        </div>
 
-          {/* Connection status */}
+        {/* Connection status - Below title */}
+        <div className="mb-3">
           <Badge
             data-testid="connection-status"
             variant="outline"

@@ -14,6 +14,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { AlertCircle, Lightbulb, RefreshCw } from 'lucide-react'
 import { PredictionCard } from './PredictionCard'
 import type { Prediction, PredictionContext } from '@/types/prediction'
+import type { AppId, AppStatus } from '@/types/app'
+import { APPS } from '@/types/app'
 
 interface PredictionPanelProps {
   predictions?: Prediction[]
@@ -28,6 +30,8 @@ interface PredictionPanelProps {
   onSendToAgent?: (predictionId: string) => void
   className?: string
   children?: React.ReactNode
+  currentApp?: AppId
+  onAppChange?: (appId: AppId) => void
 }
 
 /**
@@ -43,8 +47,27 @@ export function PredictionPanel({
   onSendToAgent,
   className,
   children,
+  currentApp = 'ur-p',
+  onAppChange,
 }: PredictionPanelProps) {
   const [showLowConfidence, setShowLowConfidence] = useState(false)
+  
+  // Mock app statuses (will be replaced with real data from store)
+  const getAppStatus = (appId: AppId): AppStatus => {
+    if (appId === currentApp) return 'current'
+    if (appId === 'ur-p') return 'enabled'
+    if (appId === 'agent666') return 'available' // Available but not running
+    return 'disabled' // cli-proxy-api not available
+  }
+  
+  const getAppBorderColor = (status: AppStatus): string => {
+    switch (status) {
+      case 'current': return 'border-gray-400' // 🩶 Actual
+      case 'available': return 'border-yellow-500' // 🟡 Disponible pero apagado
+      case 'enabled': return 'border-green-500' // 🟢 Encendido
+      case 'disabled': return 'border-red-500' // 🔴 No disponible
+    }
+  }
 
   // Sort predictions by confidence (highest first)
   const sortedPredictions = [...predictions].sort(
@@ -82,8 +105,38 @@ export function PredictionPanel({
     >
       {/* Header */}
       <div className="shrink-0 border-b p-4" data-testid="panel-header">
+        {/* App Navigation Tabs */}
+        <div className="mb-4 flex items-center gap-2">
+          {(['ur-p', 'agent666', 'cli-proxy-api'] as AppId[]).map(appId => {
+            const app = APPS[appId]
+            const status = getAppStatus(appId)
+            const borderColor = getAppBorderColor(status)
+            const isCurrent = status === 'current'
+            const isDisabled = status === 'disabled'
+            
+            return (
+              <button
+                key={appId}
+                onClick={() => !isCurrent && !isDisabled && onAppChange?.(appId)}
+                disabled={isCurrent || isDisabled}
+                className={cn(
+                  'rounded-md border-2 px-4 py-2 text-sm font-medium transition-all',
+                  borderColor,
+                  isCurrent && 'bg-accent cursor-default',
+                  isDisabled && 'opacity-50 cursor-not-allowed',
+                  !isCurrent && !isDisabled && 'hover:bg-accent/50 cursor-pointer'
+                )}
+                data-testid={`app-tab-${appId}`}
+                title={app.description}
+              >
+                {app.name}
+              </button>
+            )
+          })}
+        </div>
+        
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-2xl font-bold">¿Qué haría UR-P ahora?</h2>
+          <h2 className="text-2xl font-bold">UR-P Predictions</h2>
           {onRefresh && (
             <Button
               size="sm"

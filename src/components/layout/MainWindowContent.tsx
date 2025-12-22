@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useEffect } from 'react'
+import { useCallback, useMemo, useEffect, useState } from 'react'
 import { PredictionPanel } from '@/components/predictions'
-import { generateMockPredictions, mockContext } from '@/mocks/predictions'
+import { mockContext } from '@/mocks/predictions'
 import { cn } from '@/lib/utils'
 import { useUIStore } from '@/store/ui-store'
 import { useSessionStore } from '@/store/session-store'
 import type { Prediction } from '@/types/prediction'
+import type { AppId } from '@/types/app'
 
 interface MainWindowContentProps {
   children?: React.ReactNode
@@ -25,6 +26,16 @@ export function MainWindowContent({
   const setLastQuickPaneEntry = useUIStore(state => state.setLastQuickPaneEntry)
   const selectedSessionId = useSessionStore(state => state.selectedSessionId)
   const selectedSession = useSessionStore(state => state.getSelectedSession())
+  
+  // Current app state (for navigation between ur-p, agent666, cli-proxy-api)
+  const [currentApp, setCurrentApp] = useState<AppId>('ur-p')
+  
+  // Handle app change
+  const handleAppChange = useCallback((appId: AppId) => {
+    setCurrentApp(appId)
+    console.log('Switching to app:', appId)
+    // TODO: Render different content based on app
+  }, [])
 
   // Get predictions for current session - generate completely different data per session
   const currentPredictions = useMemo(() => {
@@ -92,10 +103,11 @@ export function MainWindowContent({
     
     // Extract session number from ID (e.g., "session-1" -> 1)
     const sessionMatch = selectedSessionId.match(/session-(\d+)/)
-    const sessionNum = sessionMatch ? parseInt(sessionMatch[1]) : 1
+    const sessionNum = sessionMatch ? parseInt(sessionMatch[1] || '1') : 1
     const variantIndex = (sessionNum - 1) % contentVariants.length
     
     const selectedContent = contentVariants[variantIndex]
+    if (!selectedContent) return []
     
     const sessionPredictions: Prediction[] = selectedContent.map((item, index) => ({
       id: `${selectedSessionId}-pred-${index + 1}`,
@@ -219,6 +231,8 @@ export function MainWindowContent({
           onFeedback={handleFeedback}
           onSendToAgent={handleSendToAgent}
           onRefresh={handleRefresh}
+          currentApp={currentApp}
+          onAppChange={handleAppChange}
         />
       </div>
     </main>
