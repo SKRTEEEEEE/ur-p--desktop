@@ -207,18 +207,20 @@ export function MainWindowContent({
     <main
       data-testid="main-content"
       role="main"
-      className={cn('flex h-full flex-col bg-background', className)}
+      className={cn('flex h-full flex-col overflow-hidden bg-background', className)}
     >
-      <div className="border-b bg-blue-900/10 p-3 text-sm font-semibold text-blue-100">
+      <div className="shrink-0 border-b bg-blue-900/10 p-3 text-sm font-semibold text-blue-100">
         Sesión: {selectedSession?.title || 'Sin seleccionar'}
       </div>
-      <PredictionPanel
-        predictions={currentPredictions}
-        context={sessionContext}
-        onFeedback={handleFeedback}
-        onSendToAgent={handleSendToAgent}
-        onRefresh={handleRefresh}
-      />
+      <div className="min-h-0 flex-1">
+        <PredictionPanel
+          predictions={currentPredictions}
+          context={sessionContext}
+          onFeedback={handleFeedback}
+          onSendToAgent={handleSendToAgent}
+          onRefresh={handleRefresh}
+        />
+      </div>
     </main>
   )
 }

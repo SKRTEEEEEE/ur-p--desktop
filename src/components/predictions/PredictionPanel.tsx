@@ -78,10 +78,10 @@ export function PredictionPanel({
   return (
     <div
       data-testid="prediction-panel"
-      className={cn('flex h-full flex-col bg-background', className)}
+      className={cn('flex h-full flex-col overflow-hidden bg-background', className)}
     >
       {/* Header */}
-      <div className="border-b p-4" data-testid="panel-header">
+      <div className="shrink-0 border-b p-4" data-testid="panel-header">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-2xl font-bold">¿Qué haría UR-P ahora?</h2>
           {onRefresh && (
@@ -133,7 +133,8 @@ export function PredictionPanel({
       </div>
 
       {/* Content */}
-      <ScrollArea className="flex-1" data-testid="predictions-scroll">
+      <div className="min-h-0 flex-1">
+        <ScrollArea className="h-full" data-testid="predictions-scroll">
         <div className="p-4 space-y-3">
           {/* Loading State */}
           {isLoading && (
@@ -238,6 +239,7 @@ export function PredictionPanel({
           )}
         </div>
       </ScrollArea>
+      </div>
     </div>
   )
 }
