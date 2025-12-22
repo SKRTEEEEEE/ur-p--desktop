@@ -13,6 +13,7 @@ import { Toaster } from 'sonner'
 import { useTheme } from '@/hooks/use-theme'
 import { useUIStore } from '@/store/ui-store'
 import { useSessionStore } from '@/store/session-store'
+import { useAppStore } from '@/store/app-store'
 import { useMainWindowEventListeners } from '@/hooks/useMainWindowEventListeners'
 
 /**
@@ -37,6 +38,9 @@ export function MainWindow() {
   
   // CRITICAL: Get selectedSessionId here so wrappers can access it reactively
   const selectedSessionId = useSessionStore(state => state.selectedSessionId)
+  
+  // CRITICAL: Get currentApp to force re-render when app changes
+  const currentApp = useAppStore(state => state.currentApp)
 
   // Set up global event listeners (keyboard shortcuts, etc.)
   useMainWindowEventListeners()
@@ -84,7 +88,7 @@ export function MainWindow() {
             minSize={LAYOUT.main.min}
             className="flex-1"
           >
-            <MainWindowContent key={`main-${selectedSessionId}`} />
+            <MainWindowContent key={`main-${selectedSessionId}-${currentApp}`} />
           </ResizablePanel>
 
           {rightSidebarVisible && (
