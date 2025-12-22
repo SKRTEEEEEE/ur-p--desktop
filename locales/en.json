@@ -121,7 +121,7 @@
   "layout.sessions.status.error": "Error",
   "layout.sessions.timeAgo": "{{minutes}} min ago",
 
-  "layout.liveFeed.title": "Live Feed",
+  "layout.liveFeed.title": "UR-P Agent CLI",
   "layout.liveFeed.connected": "Connected",
   "layout.liveFeed.disconnected": "Disconnected",
   "layout.liveFeed.reconnecting": "Reconnecting",
