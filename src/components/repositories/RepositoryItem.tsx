@@ -81,15 +81,26 @@ export const RepositoryItem = memo(function RepositoryItem({
   const statusConfig = getStatusConfig(repository.status)
   const isWorking = repository.status === 'working'
 
+  // Keep selected repository always open
+  const shouldBeOpen = isSelected || isOpen
+
   const handleClick = () => {
     onClick(repository)
+  }
+
+  const handleOpenChange = (open: boolean) => {
+    // If this is the selected repo, keep it open
+    if (isSelected) {
+      return
+    }
+    setIsOpen(open)
   }
 
   return (
     <li role="listitem" data-testid="repository-item">
       <Collapsible
-        open={isOpen}
-        onOpenChange={setIsOpen}
+        open={shouldBeOpen}
+        onOpenChange={handleOpenChange}
         className={cn(
           'rounded-lg border transition-all',
           isSelected
