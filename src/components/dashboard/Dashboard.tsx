@@ -6,6 +6,7 @@
 
 import { memo } from 'react'
 import { cn } from '@/lib/utils'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import type { GlobalStats } from '@/types/stats'
 import {
   formatNumber,
@@ -31,10 +32,11 @@ export const Dashboard = memo(function Dashboard({
   const globalSuccessRate = calculateSuccessRate(stats.completed, stats.totalTasks)
 
   return (
-    <div
-      data-testid="dashboard"
-      className={cn('space-y-8 p-6', className)}
-    >
+    <ScrollArea className="h-full w-full" data-testid="dashboard-scroll">
+      <div
+        data-testid="dashboard"
+        className={cn('space-y-8 p-6', className)}
+      >
       {/* Dashboard title */}
       <div>
         <h1
@@ -154,6 +156,7 @@ export const Dashboard = memo(function Dashboard({
           </p>
         </div>
       </section>
-    </div>
+      </div>
+    </ScrollArea>
   )
 })

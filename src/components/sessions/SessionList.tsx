@@ -141,7 +141,7 @@ export function SessionList({
     <nav
       data-testid="session-list"
       aria-label={t('layout.sessions.title')}
-      className={cn('flex h-full flex-col', className)}
+      className={cn('flex h-full flex-col overflow-hidden', className)}
       onKeyDown={handleKeyDown}
     >
       {/* Header - Sticky */}

@@ -157,7 +157,7 @@ export function RepositoryList({
     <nav
       data-testid="repository-list"
       aria-label="Repository list"
-      className={cn('flex h-full flex-col', className)}
+      className={cn('flex h-full flex-col overflow-hidden', className)}
       onKeyDown={handleKeyDown}
     >
       {/* Header - Sticky */}

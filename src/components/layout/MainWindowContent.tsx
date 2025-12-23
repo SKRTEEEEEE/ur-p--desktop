@@ -410,7 +410,7 @@ export function MainWindowContent({
       data-testid="main-content"
       role="main"
       className={cn(
-        'flex h-full flex-col overflow-hidden bg-background',
+        'flex h-full flex-col overflow-auto bg-background',
         className
       )}
     >
@@ -419,7 +419,7 @@ export function MainWindowContent({
           Sesión: {selectedSession?.title || 'Sin seleccionar'}
         </div>
       )}
-      <div className="min-h-0 flex-1">
+      <div className="min-h-0 flex-1 overflow-auto">
         {(() => {
           console.log('[MainWindowContent] Rendering, currentApp =', currentApp)
 
