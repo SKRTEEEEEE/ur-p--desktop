@@ -90,6 +90,8 @@ export function RepositoryList({
   const handleRepositoryClick = useCallback(
     (repository: Repository) => {
       selectRepository(repository.id)
+      // Close any other open collapsibles when selecting a new repo
+      setOpenRepoIds(new Set())
       onRepositorySelect?.(repository)
     },
     [selectRepository, onRepositorySelect]
