@@ -135,6 +135,12 @@ pub fn run() {
                 // Non-fatal: app can still run without sidecar
             }
 
+            // Start file watcher for Agent666 repositories
+            if let Err(e) = commands::repositories::init_repositories_watcher(app.handle()) {
+                log::error!("Failed to start repository file watcher: {e}");
+                // Non-fatal: app can still run without file watching
+            }
+
             // NOTE: Application menu is built from JavaScript for i18n support
             // See src/lib/menu.ts for the menu implementation
 

@@ -6,7 +6,10 @@
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::path::PathBuf;
-use tauri::AppHandle;
+use std::sync::Mutex;
+use std::time::Duration;
+use tauri::{AppHandle, Emitter, Manager};
+use notify_debouncer_full::{new_debouncer, notify::*, DebounceEventResult};
 
 // ============================================================================
 // Types for Agent666 Backend Config (.agent666rc.json)
@@ -107,7 +110,7 @@ pub struct RepositoryTask {
 // ============================================================================
 
 /// Gets the path to the Agent666 config file (~/.agent666/.agent666rc.json)
-fn get_agent666_config_path() -> Result<PathBuf, String> {
+fn get_agent666_config_path() -> std::result::Result<PathBuf, String> {
     let home_dir = dirs::home_dir().ok_or("Could not determine home directory")?;
     
     let agent666_dir = home_dir.join(".agent666");
@@ -117,7 +120,7 @@ fn get_agent666_config_path() -> Result<PathBuf, String> {
 }
 
 /// Ensures the .agent666 directory exists
-fn ensure_agent666_dir_exists() -> Result<PathBuf, String> {
+fn ensure_agent666_dir_exists() -> std::result::Result<PathBuf, String> {
     let home_dir = dirs::home_dir().ok_or("Could not determine home directory")?;
     let agent666_dir = home_dir.join(".agent666");
     
@@ -175,7 +178,7 @@ fn map_from_frontend_repo(frontend: FrontendRepository, existing_queues: Option<
 /// Loads repositories from ~/.agent666/.agent666rc.json
 #[tauri::command]
 #[specta::specta]
-pub async fn load_repositories(_app: AppHandle) -> Result<Vec<FrontendRepository>, String> {
+pub async fn load_repositories(_app: AppHandle) -> std::result::Result<Vec<FrontendRepository>, String> {
     log::debug!("Loading repositories from Agent666 config");
     
     let config_path = get_agent666_config_path()?;
@@ -211,7 +214,7 @@ pub async fn load_repositories(_app: AppHandle) -> Result<Vec<FrontendRepository
 pub async fn save_repositories(
     _app: AppHandle,
     repositories: Vec<FrontendRepository>,
-) -> Result<(), String> {
+) -> std::result::Result<(), String> {
     log::debug!("Saving {} repositories to Agent666 config", repositories.len());
     
     ensure_agent666_dir_exists()?;
@@ -271,7 +274,7 @@ pub async fn save_repositories(
 pub async fn select_repository(
     _app: AppHandle,
     repository_id: String,
-) -> Result<(), String> {
+) -> std::result::Result<(), String> {
     log::debug!("Selecting repository: {repository_id}");
     
     // For now, this is a no-op. Selection state could be persisted to preferences
@@ -288,7 +291,7 @@ pub async fn select_repository(
 pub async fn get_repository_config(
     _app: AppHandle,
     repository_path: String,
-) -> Result<Option<String>, String> {
+) -> std::result::Result<Option<String>, String> {
     log::debug!("Getting config for repository at: {repository_path}");
     
     let repo_path = PathBuf::from(&repository_path);
@@ -306,4 +309,70 @@ pub async fn get_repository_config(
     
     log::info!("Successfully loaded config for repository at {repository_path}");
     Ok(Some(contents))
+}
+
+/// Initialize file watcher for Agent666 config changes
+/// 
+/// This function sets up a file watcher on ~/.agent666/.agent666rc.json
+/// and emits a 'repositories-changed' event whenever the file is modified.
+/// Must be called during app setup, not as a Tauri command.
+pub fn init_repositories_watcher(app: &AppHandle) -> std::result::Result<(), String> {
+    log::info!("Initializing file watcher for Agent666 config");
+    
+    let config_path = get_agent666_config_path()?;
+    let config_dir = config_path.parent().ok_or("Invalid config path")?.to_path_buf();
+    
+    // Ensure the directory exists before watching
+    if !config_dir.exists() {
+        log::warn!("Agent666 config directory doesn't exist yet, creating it");
+        ensure_agent666_dir_exists()?;
+    }
+    
+    // Clone app handle for the event handler
+    let app_clone = app.clone();
+    
+    // Create debounced watcher (300ms debounce)
+    let mut debouncer = new_debouncer(
+        Duration::from_millis(300),
+        None,
+        move |result: DebounceEventResult| {
+            match result {
+                Ok(events) => {
+                    for event in events {
+                        if event.paths.iter().any(|p| p.ends_with(".agent666rc.json")) {
+                            log::info!("Agent666 config file changed, emitting event");
+                            
+                            // Emit event to frontend
+                            if let Err(e) = app_clone.emit("repositories-changed", ()) {
+                                log::error!("Failed to emit repositories-changed event: {e}");
+                            }
+                            
+                            // Only emit once per batch
+                            break;
+                        }
+                    }
+                }
+                Err(errors) => {
+                    for error in errors {
+                        log::error!("File watcher error: {error:?}");
+                    }
+                }
+            }
+        },
+    )
+    .map_err(|e| format!("Failed to create file watcher: {e}"))?;
+    
+    // Watch the config directory (not the file directly, as it might not exist yet)
+    debouncer
+        .watcher()
+        .watch(&config_dir, RecursiveMode::NonRecursive)
+        .map_err(|e| format!("Failed to watch config directory: {e}"))?;
+    
+    log::info!("File watcher started for {config_dir:?}");
+    
+    // Keep the debouncer alive by storing it in app state
+    // This prevents it from being dropped and stopping the watch
+    app.manage(Mutex::new(debouncer));
+    
+    Ok(())
 }

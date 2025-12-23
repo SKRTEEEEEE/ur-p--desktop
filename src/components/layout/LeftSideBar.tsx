@@ -7,6 +7,7 @@ import { useAppStore } from '@/store/app-store'
 import { mockSessions } from '@/mocks/sessions'
 import { getRepositories } from '@/services/repositoryService'
 import { cn } from '@/lib/utils'
+import { listen } from '@tauri-apps/api/event'
 
 interface LeftSideBarProps {
   children?: React.ReactNode
@@ -63,6 +64,25 @@ export function LeftSideBar({ children, className }: LeftSideBarProps) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentApp])
+
+  // Listen for file changes from the backend (file watching)
+  useEffect(() => {
+    if (currentApp !== 'agent666') return
+
+    console.log('[LeftSideBar] Setting up file watcher listener')
+    
+    const unlisten = listen('repositories-changed', () => {
+      console.log('[LeftSideBar] Repositories file changed, reloading...')
+      getRepositories().then(repos => {
+        console.log('[LeftSideBar] Reloaded repositories:', repos.length)
+        setRepositories(repos)
+      })
+    })
+
+    return () => {
+      unlisten.then(fn => fn())
+    }
+  }, [currentApp, setRepositories])
 
   if (children) {
     return (
