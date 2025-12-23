@@ -126,10 +126,12 @@ export function RepositoryList({
       setOpenRepoIds(prevOpen => {
         const newOpen = new Set(prevOpen)
         if (open) {
-          // Only allow opening if less than 2 are already open (excluding selected)
-          if (newOpen.size < 2) {
-            newOpen.add(repoId)
+          // If trying to open and already have 1 open, close the old one and open the new
+          if (newOpen.size >= 1) {
+            // Remove all other open repos (there should only be 1 max)
+            newOpen.clear()
           }
+          newOpen.add(repoId)
         } else {
           newOpen.delete(repoId)
         }

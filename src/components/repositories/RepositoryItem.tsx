@@ -103,14 +103,8 @@ export const RepositoryItem = memo(function RepositoryItem({
       return
     }
 
-    // Allow opening if we're below the limit
-    // openCount is number of other open repos (not including selected)
-    // We can have selected (always open) + 1 other = 2 max total
-    if (open && openCount >= 1) {
-      return // Reject if trying to exceed limit
-    }
-
     // Call the external handler to update parent state
+    // The parent will handle the logic of closing other open repos
     if (externalOnOpenChange) {
       externalOnOpenChange(open)
     } else {
