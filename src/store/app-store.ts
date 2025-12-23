@@ -16,7 +16,7 @@ interface AppStore {
 export const useAppStore = create<AppStore>()(
   devtools(
     set => ({
-      currentApp: 'ur-p',
+      currentApp: 'agent666', // Changed default to agent666 for testing
       setCurrentApp: app =>
         set({ currentApp: app }, undefined, 'setCurrentApp'),
     }),

@@ -49,7 +49,7 @@ function getModeIcon(mode: Repository['mode']) {
 function getStatusConfig(status: Repository['status']) {
   const label = getStatusLabel(status)
 
-  const configs = {
+  const configs: Record<string, { label: string; className: string }> = {
     idle: {
       label,
       className: 'bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-500/20',
@@ -66,9 +66,13 @@ function getStatusConfig(status: Repository['status']) {
       label,
       className: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20',
     },
+    completed: {
+      label,
+      className: 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20',
+    },
   }
 
-  return configs[status]
+  return configs[status] || configs.idle // Fallback to idle if status unknown
 }
 
 /**

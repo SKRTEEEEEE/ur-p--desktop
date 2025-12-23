@@ -58,6 +58,8 @@ export function RepositoryList({
     state => state.getFilteredRepositories
   )
 
+
+
   // Local search state for controlled input
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -79,7 +81,7 @@ export function RepositoryList({
   // Get filtered and sorted repositories
   const repositories = useMemo(
     () => getFilteredRepositories(),
-    [getFilteredRepositories]
+    [allRepositories, getFilteredRepositories, filter, sortBy]
   )
 
   // Limit repositories displayed

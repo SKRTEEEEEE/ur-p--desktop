@@ -31,6 +31,23 @@ impl Default for Agent666Config {
     }
 }
 
+/// Queue item structure (both checkout and manual queues)
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+pub struct QueueItem {
+    #[serde(rename = "issueId")]
+    pub issue_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub filename: Option<String>,
+    #[serde(rename = "taskFile", skip_serializing_if = "Option::is_none")]
+    pub task_file: Option<String>,
+    #[serde(rename = "addedAt")]
+    pub added_at: String,
+    #[serde(rename = "branchName", skip_serializing_if = "Option::is_none")]
+    pub branch_name: Option<String>,
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    pub queue_type: Option<String>,
+}
+
 /// Repository structure from Agent666 backend
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 pub struct Agent666Repository {
@@ -43,9 +60,9 @@ pub struct Agent666Repository {
     #[serde(rename = "githubEnabled")]
     pub github_enabled: bool,
     #[serde(rename = "checkoutQueue")]
-    pub checkout_queue: Vec<String>,
+    pub checkout_queue: Vec<QueueItem>,
     #[serde(rename = "manualQueue")]
-    pub manual_queue: Vec<String>,
+    pub manual_queue: Vec<QueueItem>,
     #[serde(rename = "currentIssue")]
     pub current_issue: Option<RepositoryIssue>,
 }
@@ -132,7 +149,7 @@ fn map_to_frontend_repo(repo: Agent666Repository) -> FrontendRepository {
 
 /// Maps FrontendRepository back to Agent666Repository
 /// Note: This preserves queue arrays (doesn't reconstruct them from count)
-fn map_from_frontend_repo(frontend: FrontendRepository, existing_queues: Option<(Vec<String>, Vec<String>)>) -> Agent666Repository {
+fn map_from_frontend_repo(frontend: FrontendRepository, existing_queues: Option<(Vec<QueueItem>, Vec<QueueItem>)>) -> Agent666Repository {
     let (checkout_queue, manual_queue) = existing_queues.unwrap_or_default();
     
     Agent666Repository {

@@ -72,15 +72,23 @@ export async function getRepositories(): Promise<Repository[]> {
     return [...MOCK_REPOSITORIES]
   }
 
+  console.log('[repositoryService] Loading repositories from Tauri backend...')
+  
   // Load from real Tauri backend
   const result = await commands.loadRepositories()
   
+  console.log('[repositoryService] Tauri command result:', result)
+  
   if (result.status === 'error') {
-    console.error('Failed to load repositories:', result.error)
+    console.error('[repositoryService] Failed to load repositories:', result.error)
     return []
   }
   
-  return result.data.map(mapFrontendToRepository)
+  console.log('[repositoryService] Loaded', result.data.length, 'repositories from backend')
+  const mapped = result.data.map(mapFrontendToRepository)
+  console.log('[repositoryService] Mapped repositories:', mapped)
+  
+  return mapped
 }
 
 /**

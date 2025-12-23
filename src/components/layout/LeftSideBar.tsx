@@ -39,24 +39,30 @@ export function LeftSideBar({ children, className }: LeftSideBarProps) {
     }
   }, [setSessions, selectSession])
 
-  // Load repositories from service on mount and auto-select the first/working repository
+  // Load repositories when app switches to agent666 mode
   useEffect(() => {
-    getRepositories().then(repos => {
-      console.log('[LeftSideBar] Loaded repositories:', repos.length)
-      setRepositories(repos)
+    console.log('[LeftSideBar] Current app:', currentApp)
+    
+    if (currentApp === 'agent666') {
+      console.log('[LeftSideBar] Loading repositories for agent666...')
+      getRepositories().then(repos => {
+        console.log('[LeftSideBar] Loaded repositories:', repos.length)
+        setRepositories(repos)
 
-      // Auto-select: prefer working repository, otherwise first repository
-      const workingRepo = repos.find(r => r.status === 'working')
-      const repoToSelect = workingRepo || repos[0]
+        // Auto-select: prefer working repository, otherwise first repository
+        const workingRepo = repos.find(r => r.status === 'working')
+        const repoToSelect = workingRepo || repos[0]
 
-      if (repoToSelect) {
-        console.log('[LeftSideBar] Auto-selecting repository:', repoToSelect.name)
-        selectRepository(repoToSelect.id)
-      } else {
-        console.log('[LeftSideBar] No repositories to select')
-      }
-    })
-  }, [setRepositories, selectRepository])
+        if (repoToSelect) {
+          console.log('[LeftSideBar] Auto-selecting repository:', repoToSelect.name)
+          selectRepository(repoToSelect.id)
+        } else {
+          console.log('[LeftSideBar] No repositories to select')
+        }
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentApp])
 
   if (children) {
     return (
