@@ -169,6 +169,50 @@ async sidecarPing() : Promise<Result<string, string>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Loads repositories from ~/.agent666/.agent666rc.json
+ */
+async loadRepositories() : Promise<Result<FrontendRepository[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("load_repositories") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Saves repositories to ~/.agent666/.agent666rc.json
+ */
+async saveRepositories(repositories: FrontendRepository[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("save_repositories", { repositories }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Selects a repository by ID
+ */
+async selectRepository(repositoryId: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("select_repository", { repositoryId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Gets repository-specific configuration
+ */
+async getRepositoryConfig(repositoryPath: string) : Promise<Result<string | null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_repository_config", { repositoryPath }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -234,6 +278,28 @@ export type RecoveryError =
  * JSON serialization/deserialization error
  */
 { type: "ParseError"; message: string }
+
+/**
+ * Repository structure for frontend consumption
+ */
+export type FrontendRepository = {
+  id: string;
+  name: string;
+  path: string;
+  status: string;
+  mode: string;
+  queueCount: number;
+  githubEnabled: boolean;
+  currentTask: RepositoryTask | null;
+}
+
+/**
+ * Task information for frontend
+ */
+export type RepositoryTask = {
+  id: string;
+  title: string;
+}
 
 /** tauri-specta globals **/
 

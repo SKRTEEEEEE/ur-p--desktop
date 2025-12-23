@@ -61,6 +61,23 @@ vi.mock('@/lib/tauri-bindings', () => ({
     cleanupOldRecoveryFiles: vi
       .fn()
       .mockResolvedValue({ status: 'ok', data: 0 }),
+    // TDD Red: Repository backend commands (task 6.3)
+    // These mocks define expected behavior for Tauri commands that will be implemented in Rust
+    loadRepositories: vi
+      .fn()
+      .mockResolvedValue({ status: 'ok', data: [] }),
+    saveRepositories: vi
+      .fn()
+      .mockResolvedValue({ status: 'ok', data: null }),
+    selectRepository: vi
+      .fn()
+      .mockResolvedValue({ status: 'error', data: null }),
+    getRepositoryConfig: vi
+      .fn()
+      .mockResolvedValue({ status: 'error', data: null }),
+    watchRepositories: vi
+      .fn()
+      .mockImplementation(() => () => {}),
   },
   unwrapResult: vi.fn((result: { status: string; data?: unknown }) => {
     if (result.status === 'ok') return result.data

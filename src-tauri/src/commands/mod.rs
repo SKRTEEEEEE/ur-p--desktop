@@ -8,6 +8,7 @@ pub mod ping;
 pub mod preferences;
 pub mod quick_pane;
 pub mod recovery;
+pub mod repositories;
 pub mod sidecar;
 
 // Include sidecar integration tests

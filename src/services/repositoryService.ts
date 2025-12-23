@@ -8,6 +8,7 @@
 import type { Repository, RepositoryStatus } from '@/types/repository'
 import { USE_MOCK, MOCK_DELAY_MIN, MOCK_DELAY_MAX } from './types'
 import { MOCK_REPOSITORIES } from '@/mocks/repositories'
+import { commands, type FrontendRepository } from '@/lib/bindings'
 
 /**
  * Simulate network delay
@@ -22,6 +23,38 @@ function delay(ms?: number): Promise<void> {
  * Currently selected repository ID (mock state)
  */
 let selectedRepositoryId: string | null = null
+
+/**
+ * Maps FrontendRepository from backend to Repository for UI
+ */
+function mapFrontendToRepository(frontend: FrontendRepository): Repository {
+  return {
+    id: frontend.id,
+    name: frontend.name,
+    path: frontend.path,
+    status: frontend.status as RepositoryStatus,
+    mode: frontend.mode as 'auto' | 'manual',
+    queueCount: frontend.queueCount,
+    githubEnabled: frontend.githubEnabled,
+    currentTask: frontend.currentTask || undefined,
+  }
+}
+
+/**
+ * Maps Repository from UI to FrontendRepository for backend
+ */
+function mapRepositoryToFrontend(repo: Repository): FrontendRepository {
+  return {
+    id: repo.id,
+    name: repo.name,
+    path: repo.path,
+    status: repo.status,
+    mode: repo.mode,
+    queueCount: repo.queueCount,
+    githubEnabled: repo.githubEnabled,
+    currentTask: repo.currentTask || null,
+  }
+}
 
 /**
  * Get all repositories
@@ -39,8 +72,15 @@ export async function getRepositories(): Promise<Repository[]> {
     return [...MOCK_REPOSITORIES]
   }
 
-  // TODO: Implement real Tauri backend call via commands.loadRepositories()
-  throw new Error('Real Tauri backend not implemented yet')
+  // Load from real Tauri backend
+  const result = await commands.loadRepositories()
+  
+  if (result.status === 'error') {
+    console.error('Failed to load repositories:', result.error)
+    return []
+  }
+  
+  return result.data.map(mapFrontendToRepository)
 }
 
 /**
@@ -141,8 +181,17 @@ export async function selectRepository(
     return repository
   }
 
-  // TODO: Implement real Tauri backend call
-  throw new Error('Real Tauri backend not implemented yet')
+  // Call real Tauri backend
+  const result = await commands.selectRepository(repositoryId)
+  
+  if (result.status === 'error') {
+    console.error('Failed to select repository:', result.error)
+    return null
+  }
+  
+  // Find and return the selected repository
+  const repos = await getRepositories()
+  return repos.find(r => r.id === repositoryId) || null
 }
 
 /**
