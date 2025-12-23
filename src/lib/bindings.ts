@@ -213,6 +213,39 @@ async getRepositoryConfig(repositoryPath: string) : Promise<Result<string | null
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Load global statistics from ~/.agent666/tasks/
+ */
+async loadGlobalStats() : Promise<Result<GlobalStats, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("load_global_stats") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Load today's statistics by filtering task files by current date
+ */
+async loadTodayStats() : Promise<Result<TodayStats, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("load_today_stats") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Watch ~/.agent666/tasks/ folder for changes
+ */
+async watchTasksFolder() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("watch_tasks_folder") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -299,6 +332,30 @@ export type FrontendRepository = {
 export type RepositoryTask = {
   id: string;
   title: string;
+}
+
+/**
+ * Today's daily statistics
+ */
+export type TodayStats = {
+  tasks: number;
+  success: number;
+  errors: number;
+  totalTimeMs: number;
+}
+
+/**
+ * Global statistics across all time
+ */
+export type GlobalStats = {
+  totalTasks: number;
+  completed: number;
+  errors: number;
+  avgDurationMs: number;
+  tokenEstimate: number;
+  sessionReuseRate: number;
+  mostActiveRepo: string;
+  todayStats: TodayStats;
 }
 
 /** tauri-specta globals **/

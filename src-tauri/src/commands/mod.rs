@@ -10,6 +10,7 @@ pub mod quick_pane;
 pub mod recovery;
 pub mod repositories;
 pub mod sidecar;
+pub mod stats;
 
 // Include sidecar integration tests
 #[cfg(test)]

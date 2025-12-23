@@ -1,7 +1,7 @@
 use tauri_specta::{collect_commands, Builder};
 
 pub fn generate_bindings() -> Builder<tauri::Wry> {
-    use crate::commands::{notifications, ping, preferences, quick_pane, recovery, repositories, sidecar};
+    use crate::commands::{notifications, ping, preferences, quick_pane, recovery, repositories, sidecar, stats};
 
     Builder::<tauri::Wry>::new().commands(collect_commands![
         ping::ping,
@@ -22,6 +22,9 @@ pub fn generate_bindings() -> Builder<tauri::Wry> {
         repositories::save_repositories,
         repositories::select_repository,
         repositories::get_repository_config,
+        stats::load_global_stats,
+        stats::load_today_stats,
+        stats::watch_tasks_folder,
     ])
 }
 
