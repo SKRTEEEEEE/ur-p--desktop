@@ -98,17 +98,19 @@ export const RepositoryItem = memo(function RepositoryItem({
   }
 
   const handleOpenChange = (open: boolean) => {
-    // If this is the selected repo, keep it open
+    // Selected repo is always open, don't allow manual toggle
     if (isSelected) {
       return
     }
 
-    // Limit to max 2 open collapsibles total (including selected)
-    // If opening and already at limit (openCount includes selected), reject
-    if (open && openCount >= 2) {
-      return
+    // Allow opening if we're below the limit
+    // openCount is number of other open repos (not including selected)
+    // We can have selected (always open) + 1 other = 2 max total
+    if (open && openCount >= 1) {
+      return // Reject if trying to exceed limit
     }
 
+    // Call the external handler to update parent state
     if (externalOnOpenChange) {
       externalOnOpenChange(open)
     } else {

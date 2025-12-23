@@ -309,8 +309,9 @@ export function RepositoryList({
           >
             {displayedRepositories.map(repo => {
               const isSelected = selectedRepoId === repo.id
-              // Count includes: selected repo (always open) + other open repos
-              const totalOpenCount = isSelected ? openRepoIds.size + 1 : openRepoIds.size + 1
+              // Count: selected (always open, counts as 1) + number of other open repos
+              // For non-selected repos, this tells them how many are already open
+              const otherOpenCount = openRepoIds.size
 
               return (
                 <RepositoryItem
@@ -320,7 +321,7 @@ export function RepositoryList({
                   onClick={handleRepositoryClick}
                   isOpen={openRepoIds.has(repo.id)}
                   onOpenChange={(open) => handleCollapseChange(repo.id, open)}
-                  openCount={totalOpenCount}
+                  openCount={otherOpenCount}
                 />
               )
             })}
