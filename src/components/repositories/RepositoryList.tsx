@@ -305,17 +305,23 @@ export function RepositoryList({
             aria-label="Repository list"
             data-testid="repository-items-container"
           >
-            {displayedRepositories.map(repo => (
-              <RepositoryItem
-                key={repo.id}
-                repository={repo}
-                isSelected={selectedRepoId === repo.id}
-                onClick={handleRepositoryClick}
-                isOpen={openRepoIds.has(repo.id)}
-                onOpenChange={(open) => handleCollapseChange(repo.id, open)}
-                openCount={openRepoIds.size}
-              />
-            ))}
+            {displayedRepositories.map(repo => {
+              const isSelected = selectedRepoId === repo.id
+              // Count includes: selected repo (always open) + other open repos
+              const totalOpenCount = isSelected ? openRepoIds.size + 1 : openRepoIds.size + 1
+
+              return (
+                <RepositoryItem
+                  key={repo.id}
+                  repository={repo}
+                  isSelected={isSelected}
+                  onClick={handleRepositoryClick}
+                  isOpen={openRepoIds.has(repo.id)}
+                  onOpenChange={(open) => handleCollapseChange(repo.id, open)}
+                  openCount={totalOpenCount}
+                />
+              )
+            })}
             
             {/* Show "more" indicator if there are hidden repositories */}
             {hasMore && (

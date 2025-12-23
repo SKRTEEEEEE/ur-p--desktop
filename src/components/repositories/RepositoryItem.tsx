@@ -103,7 +103,8 @@ export const RepositoryItem = memo(function RepositoryItem({
       return
     }
 
-    // Limit to max 2 open collapsibles
+    // Limit to max 2 open collapsibles total (including selected)
+    // If opening and already at limit (openCount includes selected), reject
     if (open && openCount >= 2) {
       return
     }
@@ -176,6 +177,29 @@ export const RepositoryItem = memo(function RepositoryItem({
                   <AlertCircle className="h-4 w-4" />
                 </div>
               )}
+
+              {/* Open repository button (always visible) */}
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleClick()
+                      }}
+                      className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                      aria-label={`Open repository: ${repository.name}`}
+                      data-testid="select-repository-button"
+                    >
+                      <FolderOpen className="h-4 w-4" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Open Repository</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           </button>
         </CollapsibleTrigger>
@@ -246,17 +270,6 @@ export const RepositoryItem = memo(function RepositoryItem({
               </TooltipProvider>
             </div>
           )}
-
-          {/* Open repository button */}
-          <button
-            onClick={handleClick}
-            className="w-full mt-2 flex items-center justify-center gap-2 rounded px-2 py-1.5 text-xs font-medium transition-colors hover:bg-accent/50"
-            data-testid="open-repository-button"
-            aria-label={`Open repository: ${repository.name}`}
-          >
-            <FolderOpen className="h-3.5 w-3.5" />
-            <span>Open Repository</span>
-          </button>
         </CollapsibleContent>
       </Collapsible>
     </li>
