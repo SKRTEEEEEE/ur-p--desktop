@@ -10,7 +10,7 @@ import type { Prediction, PredictionContext, PredictionFeedback } from '@/types/
 /**
  * Configuration for mock vs real sidecar
  */
-export const USE_MOCK = true // Toggle to switch between mock and real implementations
+export const USE_MOCK = false // Toggle to switch between mock and real implementations
 
 /**
  * Simulated network delay range (ms)

@@ -5,7 +5,7 @@ import { useSessionStore } from '@/store/session-store'
 import { useRepositoryStore } from '@/store/repository-store'
 import { useAppStore } from '@/store/app-store'
 import { mockSessions } from '@/mocks/sessions'
-import { MOCK_REPOSITORIES } from '@/mocks/repositories'
+import { getRepositories } from '@/services/repositoryService'
 import { cn } from '@/lib/utils'
 
 interface LeftSideBarProps {
@@ -39,17 +39,23 @@ export function LeftSideBar({ children, className }: LeftSideBarProps) {
     }
   }, [setSessions, selectSession])
 
-  // Load mock repositories on mount and auto-select the first/working repository
+  // Load repositories from service on mount and auto-select the first/working repository
   useEffect(() => {
-    setRepositories(MOCK_REPOSITORIES)
+    getRepositories().then(repos => {
+      console.log('[LeftSideBar] Loaded repositories:', repos.length)
+      setRepositories(repos)
 
-    // Auto-select: prefer working repository, otherwise first repository
-    const workingRepo = MOCK_REPOSITORIES.find(r => r.status === 'working')
-    const repoToSelect = workingRepo || MOCK_REPOSITORIES[0]
+      // Auto-select: prefer working repository, otherwise first repository
+      const workingRepo = repos.find(r => r.status === 'working')
+      const repoToSelect = workingRepo || repos[0]
 
-    if (repoToSelect) {
-      selectRepository(repoToSelect.id)
-    }
+      if (repoToSelect) {
+        console.log('[LeftSideBar] Auto-selecting repository:', repoToSelect.name)
+        selectRepository(repoToSelect.id)
+      } else {
+        console.log('[LeftSideBar] No repositories to select')
+      }
+    })
   }, [setRepositories, selectRepository])
 
   if (children) {

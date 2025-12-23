@@ -14,7 +14,7 @@ pub struct TodayStats {
     pub success: u32,
     pub errors: u32,
     #[serde(rename = "totalTimeMs")]
-    pub total_time_ms: u64,
+    pub total_time_ms: u32,
 }
 
 /// Global statistics across all time
@@ -27,7 +27,7 @@ pub struct GlobalStats {
     #[serde(rename = "avgDurationMs")]
     pub avg_duration_ms: u32,
     #[serde(rename = "tokenEstimate")]
-    pub token_estimate: u64,
+    pub token_estimate: u32,
     #[serde(rename = "sessionReuseRate")]
     pub session_reuse_rate: f32,
     #[serde(rename = "mostActiveRepo")]

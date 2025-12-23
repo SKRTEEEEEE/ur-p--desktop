@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useEffect } from 'react'
+import { useCallback, useMemo, useEffect, useState } from 'react'
 import { PredictionPanel } from '@/components/predictions'
 import { CLIProxyDashboard } from '@/components/cliproxy'
 import { Dashboard } from '@/components/dashboard/Dashboard'
 import { mockContext } from '@/mocks/predictions'
 import { MOCK_GLOBAL_STATS } from '@/mocks/globalStats'
+import { statsService } from '@/services/statsService'
 import { cn } from '@/lib/utils'
 import { useUIStore } from '@/store/ui-store'
 import { useSessionStore } from '@/store/session-store'
@@ -12,6 +13,7 @@ import { useAppStore } from '@/store/app-store'
 import { useCLIProxyStore } from '@/store/cli-proxy-store'
 import type { Prediction } from '@/types/prediction'
 import type { AppId } from '@/types/app'
+import type { GlobalStats } from '@/types/stats'
 
 interface MainWindowContentProps {
   children?: React.ReactNode
@@ -38,6 +40,23 @@ export function MainWindowContent({
 
   // Current app state (for navigation between ur-p, agent666, cli-proxy-api)
   const currentApp = useAppStore(state => state.currentApp)
+
+  // Stats state for agent666 dashboard
+  const [globalStats, setGlobalStats] = useState<GlobalStats | null>(null)
+
+  // Load global stats when agent666 app is active
+  useEffect(() => {
+    if (currentApp === 'agent666') {
+      statsService.getGlobalStats().then(stats => {
+        if (stats) {
+          setGlobalStats(stats)
+        } else {
+          // Fallback to mock stats if loading fails
+          setGlobalStats(MOCK_GLOBAL_STATS)
+        }
+      })
+    }
+  }, [currentApp])
   const setCurrentAppGlobal = useAppStore(state => state.setCurrentApp)
   
   // CLI Proxy configuration
@@ -426,7 +445,7 @@ export function MainWindowContent({
           // Render dashboard for agent666
           if (currentApp === 'agent666') {
             console.log('[MainWindowContent] Rendering Dashboard for agent666')
-            return <Dashboard stats={MOCK_GLOBAL_STATS} />
+            return <Dashboard stats={globalStats || MOCK_GLOBAL_STATS} />
           }
 
           // Render custom content for CLI Proxy API with navigation header

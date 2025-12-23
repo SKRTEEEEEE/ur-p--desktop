@@ -14,7 +14,7 @@ import type { GlobalStats, TodayStats } from '@/lib/bindings'
  * Flag to control mock vs real backend
  * Set to false to load from real Agent666 task files
  */
-const USE_MOCK = true
+const USE_MOCK = false
 
 /**
  * Mock global stats for development
