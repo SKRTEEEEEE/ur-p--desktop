@@ -74,7 +74,7 @@ export const Dashboard = memo(function Dashboard({
 
           {/* Average Duration */}
           <StatCard
-            data-testid="stat-card-duration"
+            data-testid="stat-card-avg-duration"
             icon="⏱️"
             title="Avg Duration"
             value={formatDuration(stats.avgDurationMs)}
@@ -94,7 +94,7 @@ export const Dashboard = memo(function Dashboard({
 
           {/* Session Reuse Rate */}
           <StatCard
-            data-testid="stat-card-session-reuse"
+            data-testid="stat-card-reuse-rate"
             icon="♻️"
             title="Session Reuse"
             value={formatPercentage(stats.sessionReuseRate * 100)}

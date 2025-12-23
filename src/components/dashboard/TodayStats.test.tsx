@@ -13,40 +13,40 @@ describe('TodayStats Component', () => {
 
   describe('Basic Rendering', () => {
     it('should render the today stats section', () => {
-      render(<TodayStats {...defaultProps} />)
+      render(<TodayStats stats={defaultProps} />)
 
-      const section = screen.getByTestId('today-stats-section')
+      const section = screen.getByTestId('today-stats')
       expect(section).toBeInTheDocument()
     })
 
     it('should display "Today" heading', () => {
-      render(<TodayStats {...defaultProps} />)
+      render(<TodayStats stats={defaultProps} />)
 
-      expect(screen.getByText(/Today|Hoy/i)).toBeInTheDocument()
+      expect(screen.getByTestId('today-stats-title')).toBeInTheDocument()
     })
 
     it('should display tasks completed metric', () => {
-      render(<TodayStats {...defaultProps} />)
+      render(<TodayStats stats={defaultProps} />)
 
-      expect(screen.getByTestId('today-tasks-metric')).toBeInTheDocument()
+      expect(screen.getByTestId('today-stat-tasks')).toBeInTheDocument()
     })
 
     it('should display success metric', () => {
-      render(<TodayStats {...defaultProps} />)
+      render(<TodayStats stats={defaultProps} />)
 
-      expect(screen.getByTestId('today-success-metric')).toBeInTheDocument()
+      expect(screen.getByTestId('today-stat-success')).toBeInTheDocument()
     })
 
     it('should display errors metric', () => {
-      render(<TodayStats {...defaultProps} />)
+      render(<TodayStats stats={defaultProps} />)
 
-      expect(screen.getByTestId('today-errors-metric')).toBeInTheDocument()
+      expect(screen.getByTestId('today-stat-errors')).toBeInTheDocument()
     })
 
     it('should display total time metric', () => {
-      render(<TodayStats {...defaultProps} />)
+      render(<TodayStats stats={defaultProps} />)
 
-      expect(screen.getByTestId('today-time-metric')).toBeInTheDocument()
+      expect(screen.getByTestId('today-stat-time')).toBeInTheDocument()
     })
   })
 

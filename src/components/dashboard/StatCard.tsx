@@ -15,6 +15,7 @@ export interface StatCardProps {
   subtitle?: string
   variant?: 'default' | 'success' | 'warning' | 'error'
   className?: string
+  'data-testid'?: string
 }
 
 /**
@@ -43,12 +44,13 @@ export const StatCard = memo(function StatCard({
   subtitle,
   variant = 'default',
   className,
+  'data-testid': testId,
 }: StatCardProps) {
   const variantClasses = getVariantClasses(variant)
 
   return (
     <Card
-      data-testid="stat-card"
+      data-testid={testId || 'stat-card'}
       className={cn(
         'transition-all hover:shadow-md',
         variantClasses,

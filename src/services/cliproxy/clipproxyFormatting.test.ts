@@ -44,14 +44,14 @@ describe('Cost Calculation Utilities', () => {
       // Test will verify: Output uses $0.000015 per token
       const output = 1000
       const cost = output * 0.000015
-      expect(cost).toBe(0.015)
+      expect(cost).toBeCloseTo(0.015, 10)
     })
 
     it('uses correct pricing for cache creation tokens', () => {
       // Test will verify: Cache write uses $0.00000375 per token
       const cacheCreate = 1000
       const cost = cacheCreate * 0.00000375
-      expect(cost).toBe(0.00375)
+      expect(cost).toBeCloseTo(0.00375, 10)
     })
 
     it('uses correct pricing for cache read tokens', () => {
@@ -224,21 +224,21 @@ describe('Number Formatting Utilities', () => {
     it('formats thousand separator for 1000+', () => {
       // Test will verify: 1000 → "1,000"
       const num = 1000
-      const formatted = num.toLocaleString()
+      const formatted = num.toLocaleString('en-US')
       expect(formatted).toContain(',')
     })
 
     it('adds comma to 1250', () => {
       // Test will verify: "1,250"
       const num = 1250
-      const formatted = num.toLocaleString()
+      const formatted = num.toLocaleString('en-US')
       expect(formatted).toBe('1,250')
     })
 
     it('adds comma to 62500', () => {
       // Test will verify: "62,500"
       const num = 62500
-      const formatted = num.toLocaleString()
+      const formatted = num.toLocaleString('en-US')
       expect(formatted).toBe('62,500')
     })
 
@@ -259,7 +259,7 @@ describe('Number Formatting Utilities', () => {
     it('handles negative numbers', () => {
       // Test will verify: "-1,250"
       const num = -1250
-      const formatted = num.toLocaleString()
+      const formatted = num.toLocaleString('en-US')
       expect(formatted).toContain(',')
     })
 
@@ -276,7 +276,7 @@ describe('Number Formatting Utilities', () => {
     it('handles very large numbers', () => {
       // Test will verify: 999999999 → "999,999,999"
       const num = 999999999
-      const formatted = num.toLocaleString()
+      const formatted = num.toLocaleString('en-US')
       expect(formatted).toMatch(/\d,\d/)
     })
   })
@@ -378,14 +378,14 @@ describe('Number Formatting Utilities', () => {
     it('formats 1250 with comma', () => {
       // Test will verify: "1,250 tokens" or similar
       const count = 1250
-      const formatted = count.toLocaleString()
+      const formatted = count.toLocaleString('en-US')
       expect(formatted).toBe('1,250')
     })
 
     it('formats 62500 correctly', () => {
       // Test will verify: "62,500"
       const count = 62500
-      const formatted = count.toLocaleString()
+      const formatted = count.toLocaleString('en-US')
       expect(formatted).toBe('62,500')
     })
 
@@ -399,7 +399,7 @@ describe('Number Formatting Utilities', () => {
     it('handles large counts', () => {
       // Test will verify: "5,000,000 tokens" for millions
       const count = 5000000
-      const formatted = count.toLocaleString()
+      const formatted = count.toLocaleString('en-US')
       expect(formatted).toMatch(/\d,\d/)
     })
 
