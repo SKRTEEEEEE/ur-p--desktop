@@ -71,7 +71,7 @@ pub struct FrontendRepository {
     pub status: String,
     pub mode: String,
     #[serde(rename = "queueCount")]
-    pub queue_count: usize,
+    pub queue_count: u32,
     #[serde(rename = "githubEnabled")]
     pub github_enabled: bool,
     #[serde(rename = "currentTask")]
@@ -121,7 +121,7 @@ fn map_to_frontend_repo(repo: Agent666Repository) -> FrontendRepository {
         path: repo.path,
         status: repo.status,
         mode: repo.work_mode,
-        queue_count: repo.checkout_queue.len() + repo.manual_queue.len(),
+        queue_count: (repo.checkout_queue.len() + repo.manual_queue.len()) as u32,
         github_enabled: repo.github_enabled,
         current_task: repo.current_issue.map(|issue| RepositoryTask {
             id: issue.id,
