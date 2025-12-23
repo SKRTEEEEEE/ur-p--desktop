@@ -19,7 +19,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
-import { Zap, Hand, Github, ListTodo, AlertCircle, ChevronDown } from 'lucide-react'
+import { Zap, Hand, Github, ListTodo, AlertCircle, ChevronDown, FolderOpen } from 'lucide-react'
 import type { Repository } from '@/types/repository'
 import { getStatusLabel } from '@/types/repository'
 
@@ -28,6 +28,9 @@ interface RepositoryItemProps {
   isSelected: boolean
   onClick: (repository: Repository) => void
   className?: string
+  isOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  openCount?: number
 }
 
 /**
@@ -76,10 +79,16 @@ export const RepositoryItem = memo(function RepositoryItem({
   isSelected,
   onClick,
   className,
+  isOpen: externalIsOpen,
+  onOpenChange: externalOnOpenChange,
+  openCount = 0,
 }: RepositoryItemProps) {
-  const [isOpen, setIsOpen] = useState(false)
+  const [internalIsOpen, setInternalIsOpen] = useState(false)
   const statusConfig = getStatusConfig(repository.status)
   const isWorking = repository.status === 'working'
+
+  // Use external state if provided, otherwise use internal state
+  const isOpen = externalIsOpen !== undefined ? externalIsOpen : internalIsOpen
 
   // Keep selected repository always open
   const shouldBeOpen = isSelected || isOpen
@@ -93,7 +102,17 @@ export const RepositoryItem = memo(function RepositoryItem({
     if (isSelected) {
       return
     }
-    setIsOpen(open)
+
+    // Limit to max 2 open collapsibles
+    if (open && openCount >= 2) {
+      return
+    }
+
+    if (externalOnOpenChange) {
+      externalOnOpenChange(open)
+    } else {
+      setInternalIsOpen(open)
+    }
   }
 
   return (
@@ -227,6 +246,17 @@ export const RepositoryItem = memo(function RepositoryItem({
               </TooltipProvider>
             </div>
           )}
+
+          {/* Open repository button */}
+          <button
+            onClick={handleClick}
+            className="w-full mt-2 flex items-center justify-center gap-2 rounded px-2 py-1.5 text-xs font-medium transition-colors hover:bg-accent/50"
+            data-testid="open-repository-button"
+            aria-label={`Open repository: ${repository.name}`}
+          >
+            <FolderOpen className="h-3.5 w-3.5" />
+            <span>Open Repository</span>
+          </button>
         </CollapsibleContent>
       </Collapsible>
     </li>

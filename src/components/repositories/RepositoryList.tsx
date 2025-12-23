@@ -61,6 +61,9 @@ export function RepositoryList({
   // Local search state for controlled input
   const [searchQuery, setSearchQuery] = useState('')
 
+  // Track open collapsibles (excluding the selected one which is always open)
+  const [openRepoIds, setOpenRepoIds] = useState<Set<string>>(new Set())
+
   // Update store search text with debounce
   useEffect(() => {
     const debounceTimeout = setTimeout(() => {
@@ -114,6 +117,25 @@ export function RepositoryList({
       currentSort === 'activity' ? 'alphabetical' : 'activity'
     )
   }, [])
+
+  // Handle collapsible open/close with max 2 open limit
+  const handleCollapseChange = useCallback(
+    (repoId: string, open: boolean) => {
+      setOpenRepoIds(prevOpen => {
+        const newOpen = new Set(prevOpen)
+        if (open) {
+          // Only allow opening if less than 2 are already open (excluding selected)
+          if (newOpen.size < 2) {
+            newOpen.add(repoId)
+          }
+        } else {
+          newOpen.delete(repoId)
+        }
+        return newOpen
+      })
+    },
+    []
+  )
 
   // Keyboard navigation
   const handleKeyDown = useCallback(
@@ -289,6 +311,9 @@ export function RepositoryList({
                 repository={repo}
                 isSelected={selectedRepoId === repo.id}
                 onClick={handleRepositoryClick}
+                isOpen={openRepoIds.has(repo.id)}
+                onOpenChange={(open) => handleCollapseChange(repo.id, open)}
+                openCount={openRepoIds.size}
               />
             ))}
             
