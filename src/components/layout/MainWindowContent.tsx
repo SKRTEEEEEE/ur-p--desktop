@@ -414,16 +414,18 @@ export function MainWindowContent({
         className
       )}
     >
-      <div className="shrink-0 border-b bg-blue-900/10 p-3 text-sm font-semibold text-blue-100">
-        Sesión: {selectedSession?.title || 'Sin seleccionar'}
-      </div>
+      {currentApp !== 'agent666' && (
+        <div className="shrink-0 border-b bg-blue-900/10 p-3 text-sm font-semibold text-blue-100">
+          Sesión: {selectedSession?.title || 'Sin seleccionar'}
+        </div>
+      )}
       <div className="min-h-0 flex-1">
         {(() => {
           console.log('[MainWindowContent] Rendering, currentApp =', currentApp)
 
-          // Render dashboard for agent666 when no repo is selected
-          if (currentApp === 'agent666' && !selectedRepoId) {
-            console.log('[MainWindowContent] Rendering Dashboard (no repo selected)')
+          // Render dashboard for agent666
+          if (currentApp === 'agent666') {
+            console.log('[MainWindowContent] Rendering Dashboard for agent666')
             return <Dashboard stats={MOCK_GLOBAL_STATS} />
           }
 
@@ -438,6 +440,7 @@ export function MainWindowContent({
               />
             )
           } else {
+            // Render PredictionPanel for ur-p and other apps
             console.log('[MainWindowContent] Rendering PredictionPanel')
             return (
               <PredictionPanel
