@@ -70,11 +70,18 @@ export function RepositoryList({
     return () => clearTimeout(debounceTimeout)
   }, [searchQuery, setSearchText])
 
+  // Maximum repositories to display (for compact sidebar)
+  const MAX_REPOSITORIES = 7
+
   // Get filtered and sorted repositories
   const repositories = useMemo(
     () => getFilteredRepositories(),
     [getFilteredRepositories]
   )
+
+  // Limit repositories displayed
+  const displayedRepositories = repositories.slice(0, MAX_REPOSITORIES)
+  const hasMore = repositories.length > MAX_REPOSITORIES
 
   // Handle repository selection
   const handleRepositoryClick = useCallback(
@@ -276,7 +283,7 @@ export function RepositoryList({
             aria-label="Repository list"
             data-testid="repository-items-container"
           >
-            {repositories.map(repo => (
+            {displayedRepositories.map(repo => (
               <RepositoryItem
                 key={repo.id}
                 repository={repo}
@@ -284,6 +291,14 @@ export function RepositoryList({
                 onClick={handleRepositoryClick}
               />
             ))}
+            
+            {/* Show "more" indicator if there are hidden repositories */}
+            {hasMore && (
+              <div className="mt-3 border-t pt-3 text-center text-xs text-muted-foreground">
+                <p>+{repositories.length - MAX_REPOSITORIES} more repositories</p>
+                <p className="text-xs mt-1">Use search to find more</p>
+              </div>
+            )}
           </ul>
         )}
       </ScrollArea>

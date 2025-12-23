@@ -5,7 +5,7 @@
  * Shows name, status badge, mode icon, queue count, current task, and GitHub indicator.
  */
 
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -14,7 +14,12 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { Zap, Hand, Github, ListTodo, AlertCircle } from 'lucide-react'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Zap, Hand, Github, ListTodo, AlertCircle, ChevronDown } from 'lucide-react'
 import type { Repository } from '@/types/repository'
 import { getStatusLabel } from '@/types/repository'
 
@@ -72,6 +77,7 @@ export const RepositoryItem = memo(function RepositoryItem({
   onClick,
   className,
 }: RepositoryItemProps) {
+  const [isOpen, setIsOpen] = useState(false)
   const statusConfig = getStatusConfig(repository.status)
   const isWorking = repository.status === 'working'
 
@@ -79,136 +85,139 @@ export const RepositoryItem = memo(function RepositoryItem({
     onClick(repository)
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      onClick(repository)
-    }
-  }
-
   return (
     <li role="listitem" data-testid="repository-item">
-      <button
-        type="button"
-        onClick={handleClick}
-        onKeyDown={handleKeyDown}
-        aria-label={`Repository: ${repository.name}`}
-        aria-selected={isSelected}
-        data-repository-id={repository.id}
-        data-repository-status={repository.status}
+      <Collapsible
+        open={isOpen}
+        onOpenChange={setIsOpen}
         className={cn(
-          'group relative w-full rounded-lg border p-3 text-start transition-all',
-          'hover:bg-accent/50 hover:border-accent-foreground/20',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'rounded-lg border transition-all',
           isSelected
-            ? 'border-primary bg-accent shadow-sm border-l-4'
-            : 'border-transparent',
+            ? 'border-primary bg-accent shadow-sm'
+            : 'border-border hover:border-accent-foreground/30',
           className
         )}
+        data-repository-id={repository.id}
+        data-repository-status={repository.status}
       >
-        {/* Header: Name + Mode Icon + GitHub */}
-        <div className="mb-2 flex items-start gap-2">
-          <h3
-            className="flex-1 truncate text-sm font-medium leading-tight"
-            data-testid="repository-name"
+        <CollapsibleTrigger asChild>
+          <button
+            type="button"
+            onClick={handleClick}
+            aria-label={`Repository: ${repository.name}`}
+            aria-selected={isSelected}
+            aria-expanded={isOpen}
+            className="group relative w-full px-3 py-2 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {repository.name}
-          </h3>
+            {/* Compact Header */}
+            <div className="flex items-center gap-2">
+              {/* Chevron */}
+              <ChevronDown
+                className={cn(
+                  'h-4 w-4 shrink-0 transition-transform duration-200',
+                  isOpen ? 'rotate-180' : ''
+                )}
+              />
 
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            {/* Mode icon */}
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div
-                    className="text-muted-foreground"
-                    data-testid="mode-icon"
-                  >
-                    {getModeIcon(repository.mode)}
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>
-                    {repository.mode === 'auto' ? 'Auto mode' : 'Manual mode'}
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+              {/* Name */}
+              <h3
+                className="flex-1 truncate text-sm font-medium"
+                data-testid="repository-name"
+              >
+                {repository.name}
+              </h3>
 
-            {/* GitHub indicator */}
-            {repository.githubEnabled && (
+              {/* Status badge */}
+              <Badge
+                variant="secondary"
+                className={cn('gap-1 text-xs shrink-0', statusConfig.className)}
+                data-testid="status-badge"
+              >
+                {statusConfig.label}
+              </Badge>
+
+              {/* Error indicator */}
+              {repository.status === 'error' && (
+                <div
+                  className="text-red-500 shrink-0"
+                  data-testid="error-indicator"
+                  aria-label="Repository has errors"
+                >
+                  <AlertCircle className="h-4 w-4" />
+                </div>
+              )}
+            </div>
+          </button>
+        </CollapsibleTrigger>
+
+        {/* Expandable details */}
+        <CollapsibleContent className="border-t border-border/50 px-3 py-2 space-y-2">
+          {/* Mode icon + GitHub */}
+          <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center gap-2">
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <div
-                      className="text-muted-foreground"
-                      data-testid="github-icon"
-                      aria-label="GitHub integration enabled"
-                    >
-                      <Github className="h-3.5 w-3.5" />
+                    <div className="text-muted-foreground">
+                      {getModeIcon(repository.mode)}
                     </div>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>GitHub integration enabled</p>
+                    <p>
+                      {repository.mode === 'auto' ? 'Auto mode' : 'Manual mode'}
+                    </p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
+
+              {repository.githubEnabled && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="text-muted-foreground">
+                        <Github className="h-3.5 w-3.5" />
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>GitHub integration enabled</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+            </div>
+
+            {/* Queue count */}
+            {repository.queueCount > 0 && (
+              <div
+                className="flex items-center gap-1 text-muted-foreground"
+                data-testid="queue-count"
+              >
+                <ListTodo className="h-3 w-3" />
+                <span className="font-mono">{repository.queueCount}</span>
+              </div>
             )}
           </div>
-        </div>
 
-        {/* Current task (only when working) */}
-        {isWorking && repository.currentTask && (
-          <div className="mb-2" data-testid="current-task">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {repository.currentTask.title}
-                  </p>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{repository.currentTask.title}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-        )}
-
-        {/* Status badge and queue count */}
-        <div className="flex items-center justify-between gap-2">
-          <Badge
-            variant="secondary"
-            className={cn('gap-1 text-xs', statusConfig.className)}
-            data-testid="status-badge"
-          >
-            {statusConfig.label}
-          </Badge>
-
-          {/* Queue count */}
-          {repository.queueCount > 0 && (
-            <div
-              className="flex items-center gap-1 text-xs text-muted-foreground"
-              data-testid="queue-count"
-              aria-label={`${repository.queueCount} tasks in queue`}
-            >
-              <ListTodo className="h-3 w-3" />
-              <span className="font-mono">{repository.queueCount}</span>
+          {/* Current task */}
+          {isWorking && repository.currentTask && (
+            <div className="text-xs" data-testid="current-task">
+              <p className="text-muted-foreground font-medium mb-1">Current task:</p>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <p className="text-muted-foreground truncate">
+                      {repository.currentTask.title}
+                    </p>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{repository.currentTask.title}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           )}
-        </div>
-
-        {/* Error indicator (when status is error) */}
-        {repository.status === 'error' && (
-          <div
-            className="absolute -right-1 -top-1 text-red-500"
-            data-testid="error-indicator"
-            aria-label="Repository has errors"
-          >
-            <AlertCircle className="h-4 w-4" />
-          </div>
-        )}
-      </button>
+        </CollapsibleContent>
+      </Collapsible>
     </li>
   )
 })
