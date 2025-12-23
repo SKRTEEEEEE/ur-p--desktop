@@ -39,7 +39,6 @@ function getModeIcon(mode: Repository['mode']) {
  * Get status badge configuration
  */
 function getStatusConfig(status: Repository['status']) {
-  const color = getStatusColor(status)
   const label = getStatusLabel(status)
 
   const configs = {
