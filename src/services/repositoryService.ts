@@ -6,23 +6,7 @@
  */
 
 import type { Repository, RepositoryStatus } from '@/types/repository'
-import { USE_MOCK, MOCK_DELAY_MIN, MOCK_DELAY_MAX } from './types'
-import { MOCK_REPOSITORIES } from '@/mocks/repositories'
 import { commands, type FrontendRepository } from '@/lib/bindings'
-
-/**
- * Simulate network delay
- */
-function delay(ms?: number): Promise<void> {
-  const actualDelay =
-    ms || Math.random() * (MOCK_DELAY_MAX - MOCK_DELAY_MIN) + MOCK_DELAY_MIN
-  return new Promise(resolve => setTimeout(resolve, actualDelay))
-}
-
-/**
- * Currently selected repository ID (mock state)
- */
-let selectedRepositoryId: string | null = null
 
 /**
  * Maps FrontendRepository from backend to Repository for UI
@@ -67,11 +51,6 @@ function mapRepositoryToFrontend(repo: Repository): FrontendRepository {
  * ```
  */
 export async function getRepositories(): Promise<Repository[]> {
-  if (USE_MOCK) {
-    await delay(450) // Slightly less than 500ms for test timeout
-    return [...MOCK_REPOSITORIES]
-  }
-
   console.log('[repositoryService] Loading repositories from Tauri backend...')
   
   // Load from real Tauri backend
@@ -107,13 +86,8 @@ export async function getRepositories(): Promise<Repository[]> {
 export async function getRepositoryById(
   id: string
 ): Promise<Repository | null> {
-  if (USE_MOCK) {
-    await delay(200)
-    return MOCK_REPOSITORIES.find(r => r.id === id) || null
-  }
-
-  // TODO: Implement real Tauri backend call
-  throw new Error('Real Tauri backend not implemented yet')
+  const repositories = await getRepositories();
+  return repositories.find(r => r.id === id) || null;
 }
 
 /**
@@ -129,13 +103,8 @@ export async function getRepositoryById(
  * ```
  */
 export async function getWorkingRepository(): Promise<Repository | null> {
-  if (USE_MOCK) {
-    await delay(250)
-    return MOCK_REPOSITORIES.find(r => r.status === 'working') || null
-  }
-
-  // TODO: Implement real Tauri backend call
-  throw new Error('Real Tauri backend not implemented yet')
+  const repositories = await getRepositories();
+  return repositories.find(r => r.status === 'working') || null;
 }
 
 /**
@@ -152,13 +121,8 @@ export async function getWorkingRepository(): Promise<Repository | null> {
 export async function getRepositoriesByStatus(
   status: RepositoryStatus
 ): Promise<Repository[]> {
-  if (USE_MOCK) {
-    await delay(300)
-    return MOCK_REPOSITORIES.filter(r => r.status === status)
-  }
-
-  // TODO: Implement real Tauri backend call
-  throw new Error('Real Tauri backend not implemented yet')
+  const repositories = await getRepositories();
+  return repositories.filter(r => r.status === status);
 }
 
 /**
@@ -179,16 +143,6 @@ export async function getRepositoriesByStatus(
 export async function selectRepository(
   repositoryId: string
 ): Promise<Repository | null> {
-  if (USE_MOCK) {
-    await delay(150) // Use faster delay for selection
-    const repository = MOCK_REPOSITORIES.find(r => r.id === repositoryId)
-    if (!repository) {
-      return null
-    }
-    selectedRepositoryId = repositoryId
-    return repository
-  }
-
   // Call real Tauri backend
   const result = await commands.selectRepository(repositoryId)
   
@@ -202,14 +156,7 @@ export async function selectRepository(
   return repos.find(r => r.id === repositoryId) || null
 }
 
-/**
- * Get currently selected repository ID (mock only)
- *
- * @returns Currently selected repository ID or null
- */
-export function getSelectedRepositoryId(): string | null {
-  return selectedRepositoryId
-}
+
 
 /**
  * Update repository status
@@ -229,18 +176,38 @@ export async function updateRepositoryStatus(
   id: string,
   status: RepositoryStatus
 ): Promise<Repository | null> {
-  if (USE_MOCK) {
-    await delay(200)
-    const repo = MOCK_REPOSITORIES.find(r => r.id === id)
-    if (!repo) {
-      return null
-    }
-    // Create updated copy
-    const updated = { ...repo, status }
-    // In real implementation, this would update backend state
-    return updated
+  // Get all repositories
+  const allRepos = await getRepositories();
+  const repoToUpdate = allRepos.find(r => r.id === id);
+  
+  if (!repoToUpdate) {
+    return null;
   }
-
-  // TODO: Implement real Tauri backend call
-  throw new Error('Real Tauri backend not implemented yet')
+  
+  // Create updated repository object
+  const updatedRepo = { ...repoToUpdate, status };
+  
+  // Update the repository list by replacing the specific repository
+  const updatedRepos = allRepos.map(repo => 
+    repo.id === id ? { ...repo, status } : repo
+  );
+  
+  // Save the updated repositories back to the backend
+  try {
+    await commands.saveRepositories(updatedRepos.map(repo => ({
+      id: repo.id,
+      name: repo.name,
+      path: repo.path,
+      status: repo.status,
+      mode: repo.mode,
+      queueCount: repo.queueCount,
+      githubEnabled: repo.githubEnabled,
+      currentTask: repo.currentTask || null
+    })));
+    
+    return updatedRepo;
+  } catch (error) {
+    console.error('Failed to update repository status:', error);
+    return null;
+  }
 }

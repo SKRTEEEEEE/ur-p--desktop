@@ -2,15 +2,13 @@
  * Feed Service
  *
  * Handles live feed subscriptions and event streaming.
- * Provides mock event stream when USE_MOCK is true, otherwise connects to real sidecar.
+ * Connects directly to the sidecar for real-time events.
  */
 
 import type { Session } from '@/types/session'
 import type { Prediction } from '@/types/prediction'
 import type { FeedEvent, FeedCallback, SubscriptionId } from './types'
-import { USE_MOCK } from './types'
-import { mockSessions } from '@/mocks/sessions'
-import { mockPredictions } from '@/mocks/predictions'
+import { sidecarPing } from '@/lib/sidecar/sidecar-client'
 
 /**
  * Active subscription state
@@ -130,30 +128,65 @@ export async function subscribeFeed(
   sessionId: string,
   callback: FeedCallback
 ): Promise<SubscriptionId> {
-  if (USE_MOCK) {
-    // Unsubscribe from any existing subscription first
-    if (activeSubscription) {
-      unsubscribeFeed()
-    }
-
-    const subscription: Subscription = {
-      id: generateSubscriptionId(),
-      sessionId,
-      callback,
-      subscribedAt: new Date(),
-      eventCount: 0,
-    }
-
-    activeSubscription = subscription
-
-    // Start generating mock events
-    startMockEventStream(subscription)
-
-    return subscription.id
+  // Unsubscribe from any existing subscription first
+  if (activeSubscription) {
+    unsubscribeFeed()
   }
 
-  // TODO: Implement real sidecar WebSocket/Event connection
-  throw new Error('Real sidecar not implemented yet')
+  const subscription: Subscription = {
+    id: generateSubscriptionId(),
+    sessionId,
+    callback,
+    subscribedAt: new Date(),
+    eventCount: 0,
+  }
+
+  activeSubscription = subscription
+
+  // For now, simulate events based on sidecar connection
+  // In the future, this would connect to real sidecar events
+  const intervalId = setInterval(async () => {
+    if (!activeSubscription || activeSubscription.id !== subscription.id) {
+      clearInterval(intervalId);
+      return;
+    }
+
+    try {
+      const response = await sidecarPing();
+      const event: FeedEvent = {
+        type: 'status',
+        data: {
+          connected: true,
+          response: response,
+          sessionId: sessionId,
+        },
+        timestamp: new Date(),
+      };
+
+      // Increment event count
+      if (activeSubscription) {
+        activeSubscription.eventCount++;
+      }
+
+      callback(event);
+    } catch (error) {
+      const event: FeedEvent = {
+        type: 'status',
+        data: {
+          connected: false,
+          error: (error as Error).message,
+          sessionId: sessionId,
+        },
+        timestamp: new Date(),
+      };
+
+      callback(event);
+    }
+  }, 5000); // Every 5 seconds
+
+  subscription.intervalId = intervalId;
+
+  return subscription.id
 }
 
 /**

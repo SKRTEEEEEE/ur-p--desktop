@@ -22,9 +22,8 @@ pub fn generate_bindings() -> Builder<tauri::Wry> {
         repositories::save_repositories,
         repositories::select_repository,
         repositories::get_repository_config,
-        stats::load_global_stats,
-        stats::load_today_stats,
-        stats::watch_tasks_folder,
+        stats::load_raw_tasks_data,
+        stats::load_all_tasks_data,
     ])
 }
 

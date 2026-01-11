@@ -1,17 +1,18 @@
 {
   "github": true,
   "baseBranch": "main",
-  "behavior": "default",
+  "behavior": "default-1",
   "mode": "auto",
   "skipPermissionsUnsafe": false,
+  "taskIdSession": true,
+  "actions": {
+    "enabled": true
+  },
   "submodules": {
     "enabled": false,
     "pushTarget": "main",
     "branchTarget": "both",
     "list": [],
     "recursive": false
-  },
-  "taskIdSession": true,
-  "test-model": "custom:Claude-Haiku-4.5-(Proxy)-3",
-  "code-model": "custom:Claude-Sonnet-4.5-(Proxy)-2"
+  }
 }

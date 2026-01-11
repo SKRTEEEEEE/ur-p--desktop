@@ -215,33 +215,22 @@ async getRepositoryConfig(repositoryPath: string) : Promise<Result<string | null
 }
 },
 /**
- * Load global statistics from ~/.agent666/tasks/
+ * Load raw task data from ~/.agent666/tasks/ for frontend processing
  */
-async loadGlobalStats() : Promise<Result<GlobalStats, string>> {
+async loadRawTasksData() : Promise<Result<JsonValue, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("load_global_stats") };
+    return { status: "ok", data: await TAURI_INVOKE("load_raw_tasks_data") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
 },
 /**
- * Load today's statistics by filtering task files by current date
+ * Load all task data from ~/.agent666/tasks/ for frontend processing
  */
-async loadTodayStats() : Promise<Result<TodayStats, string>> {
+async loadAllTasksData() : Promise<Result<JsonValue, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("load_today_stats") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Watch ~/.agent666/tasks/ folder for changes
- */
-async watchTasksFolder() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("watch_tasks_folder") };
+    return { status: "ok", data: await TAURI_INVOKE("load_all_tasks_data") };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -291,10 +280,6 @@ cli_proxy_key?: string | null }
  * Simplified and mapped from Agent666Repository
  */
 export type FrontendRepository = { id: string; name: string; path: string; status: string; mode: string; queueCount: number; githubEnabled: boolean; currentTask: RepositoryTask | null }
-/**
- * Global statistics across all time
- */
-export type GlobalStats = { totalTasks: number; completed: number; errors: number; avgDurationMs: number; tokenEstimate: number; sessionReuseRate: number; mostActiveRepo: string; todayStats: TodayStats }
 export type JsonValue = null | boolean | number | string | JsonValue[] | Partial<{ [key in string]: JsonValue }>
 /**
  * Error types for recovery operations (typed for frontend matching)
@@ -324,10 +309,6 @@ export type RecoveryError =
  * Task information for frontend
  */
 export type RepositoryTask = { id: string; title: string }
-/**
- * Today's daily statistics
- */
-export type TodayStats = { tasks: number; success: number; errors: number; totalTimeMs: number }
 
 /** tauri-specta globals **/
 

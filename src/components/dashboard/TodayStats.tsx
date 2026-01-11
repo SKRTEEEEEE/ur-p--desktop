@@ -109,7 +109,7 @@ export const TodayStats = memo(function TodayStats({
             className="text-lg font-semibold"
             data-testid="today-time-value"
           >
-            {formatDuration(stats.totalTimeMs)}
+            {formatDuration(stats.totalTimeMs || stats.total_time_ms || 0)}
           </span>
         </div>
       </div>

@@ -5,7 +5,7 @@
  * with current context and sorted prediction cards.
  */
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -16,6 +16,7 @@ import { PredictionCard } from './PredictionCard'
 import type { Prediction, PredictionContext } from '@/types/prediction'
 import type { AppId, AppStatus } from '@/types/app'
 import { APPS } from '@/types/app'
+import { sidecarPing } from '@/lib/sidecar/sidecar-client'
 
 interface PredictionPanelProps {
   predictions?: Prediction[]
@@ -51,6 +52,31 @@ export function PredictionPanel({
   onAppChange,
 }: PredictionPanelProps) {
   const [showLowConfidence, setShowLowConfidence] = useState(false)
+  const [sidecarConnected, setSidecarConnected] = useState<boolean | null>(null)
+  const [lastSidecarMessage, setLastSidecarMessage] = useState<string>('')
+
+  // Test sidecar connection periodically and update last message
+  useEffect(() => {
+    const testSidecarConnection = async () => {
+      try {
+        const response = await sidecarPing()
+        setSidecarConnected(true)
+        const truncatedResponse = response.length > 10 ? response.substring(0, 10) : response;
+        setLastSidecarMessage(`last -> ${truncatedResponse}`)
+      } catch (error) {
+        setSidecarConnected(false)
+        setLastSidecarMessage('last -> error')
+      }
+    }
+
+    // Test immediately
+    testSidecarConnection()
+
+    // Then test every 5 seconds
+    const interval = setInterval(testSidecarConnection, 5000)
+
+    return () => clearInterval(interval)
+  }, [])
 
   // Mock app statuses (will be replaced with real data from store)
   const getAppStatus = (appId: AppId): AppStatus => {
@@ -114,7 +140,12 @@ export function PredictionPanel({
       {/* Header */}
       <div className="shrink-0 border-b p-4" data-testid="panel-header">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-2xl font-bold">
+          <h2 className={cn(
+            'text-2xl font-bold',
+            currentApp === 'ur-p' && sidecarConnected === true ? 'text-green-600 dark:text-green-400' :
+            currentApp === 'ur-p' && sidecarConnected === false ? 'text-red-600 dark:text-red-400' :
+            'text-foreground'
+          )}>
             {currentApp === 'agent666'
               ? 'Dashboard'
               : currentApp === 'cli-proxy-api'
@@ -165,6 +196,23 @@ export function PredictionPanel({
                 <span>{context.modifiedFiles}</span>
               </div>
             )}
+            {/* Sidecar Status */}
+            <div className="flex items-center gap-2 pt-2">
+              <span className="font-medium">Sidecar:</span>
+              <span className={cn(
+                'font-medium',
+                sidecarConnected === true ? 'text-green-600 dark:text-green-400' : 
+                sidecarConnected === false ? 'text-red-600 dark:text-red-400' : 
+                'text-yellow-600 dark:text-yellow-400'
+              )}>
+                {sidecarConnected === true ? 'Conectado' : 
+                 sidecarConnected === false ? 'Desconectado' : 
+                 'Verificando...'}
+              </span>
+              <span className="text-xs bg-muted px-2 py-0.5 rounded ml-2">
+                {lastSidecarMessage || 'last -> ...'}
+              </span>
+            </div>
           </div>
         )}
       </div>

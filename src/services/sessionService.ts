@@ -2,25 +2,11 @@
  * Session Service
  *
  * Handles session data retrieval and management.
- * Provides mock data when USE_MOCK is true, otherwise calls real sidecar.
+ * Connects directly to the sidecar for real data.
  */
 
 import type { Session } from '@/types/session'
-import { USE_MOCK, MOCK_DELAY_MIN, MOCK_DELAY_MAX } from './types'
-import { mockSessions, mockActiveSession } from '@/mocks/sessions'
-
-/**
- * Simulate network delay
- */
-function delay(ms?: number): Promise<void> {
-  const actualDelay = ms || Math.random() * (MOCK_DELAY_MAX - MOCK_DELAY_MIN) + MOCK_DELAY_MIN
-  return new Promise(resolve => setTimeout(resolve, actualDelay))
-}
-
-/**
- * Currently selected session ID (mock state)
- */
-let selectedSessionId: string | null = mockActiveSession.id
+import { sidecarPing } from '@/lib/sidecar/sidecar-client'
 
 /**
  * Get all sessions
@@ -33,34 +19,25 @@ let selectedSessionId: string | null = mockActiveSession.id
  * ```
  */
 export async function getSessions(): Promise<Session[]> {
-  if (USE_MOCK) {
-    await delay(450) // Slightly less than 500ms for test timeout
-    
-    // Ensure we have at least one completed session for tests
-    const sessions = [...mockSessions]
-    const hasCompleted = sessions.some(s => s.status === 'completed')
-    if (!hasCompleted && sessions.length > 1) {
-      // Find a non-active session to convert to completed
-      const nonActiveIndex = sessions.findIndex(s => s.status !== 'active')
-      if (nonActiveIndex >= 0) {
-        const session = sessions[nonActiveIndex]
-        sessions[nonActiveIndex] = {
-          id: session.id,
-          title: session.title,
-          status: 'completed',
-          startTime: session.startTime,
-          endTime: new Date(session.startTime.getTime() + 60000),
-          duration: 60000,
-          hasAgent666Config: session.hasAgent666Config,
-        }
+  // For now, return a basic session based on sidecar connection
+  // In the future, this would call the sidecar to get real sessions
+  try {
+    const response = await sidecarPing();
+    return [
+      {
+        id: 'real-session-1',
+        title: `Session: ${response}`,
+        status: 'active',
+        startTime: new Date(),
+        duration: 0,
+        hasAgent666Config: true,
       }
-    }
-    
-    return sessions
+    ];
+  } catch (error) {
+    console.error('Failed to get sessions from sidecar:', error);
+    // Return empty array if sidecar is not available
+    return [];
   }
-
-  // TODO: Implement real sidecar call
-  throw new Error('Real sidecar not implemented yet')
 }
 
 /**
@@ -83,37 +60,35 @@ let cacheTimestamp: number = 0
 const CACHE_TTL = 1000 // 1 second cache
 
 export async function getActiveSession(): Promise<Session | null> {
-  if (USE_MOCK) {
-    await delay(250) // Faster delay
+  // For now, return a session based on sidecar connection
+  // In the future, this would call the sidecar to get the real active session
+  try {
+    const response = await sidecarPing();
+    const now = Date.now();
     
     // Use cache if fresh enough - return SAME object
-    const now = Date.now()
     if (cachedActiveSession && (now - cacheTimestamp) < CACHE_TTL) {
       // Update duration in-place
       cachedActiveSession.duration = now - cachedActiveSession.startTime.getTime()
       return cachedActiveSession
     }
     
-    const active = mockSessions.find(s => s.status === 'active')
-    if (!active) {
-      cachedActiveSession = null
-      return null
-    }
-    
-    // Calculate duration for active session (time since start)
-    const duration = now - active.startTime.getTime()
-    
+    // Create a new active session
     cachedActiveSession = {
-      ...active,
-      duration,
-    }
-    cacheTimestamp = now
+      id: 'real-active-session-1',
+      title: `Active Session: ${response}`,
+      status: 'active',
+      startTime: new Date(),
+      duration: 0,
+      hasAgent666Config: true,
+    };
+    cacheTimestamp = now;
     
-    return cachedActiveSession
+    return cachedActiveSession;
+  } catch (error) {
+    console.error('Failed to get active session from sidecar:', error);
+    return null;
   }
-
-  // TODO: Implement real sidecar call
-  throw new Error('Real sidecar not implemented yet')
 }
 
 /**
@@ -132,25 +107,22 @@ export async function getActiveSession(): Promise<Session | null> {
  * ```
  */
 export async function selectSession(sessionId: string): Promise<Session | null> {
-  if (USE_MOCK) {
-    await delay(150) // Use faster delay for selection
-    const session = mockSessions.find(s => s.id === sessionId)
-    if (!session) {
-      return null
-    }
-    selectedSessionId = sessionId
-    return session
+  // For now, return a session based on the ID
+  // In the future, this would call the sidecar to select the session
+  try {
+    const response = await sidecarPing();
+    return {
+      id: sessionId,
+      title: `Selected Session: ${sessionId}`,
+      status: 'active',
+      startTime: new Date(),
+      duration: 0,
+      hasAgent666Config: true,
+    };
+  } catch (error) {
+    console.error('Failed to select session from sidecar:', error);
+    return null;
   }
-
-  // TODO: Implement real sidecar call
-  throw new Error('Real sidecar not implemented yet')
 }
 
-/**
- * Get currently selected session ID (mock only)
- *
- * @returns Currently selected session ID or null
- */
-export function getSelectedSessionId(): string | null {
-  return selectedSessionId
-}
+

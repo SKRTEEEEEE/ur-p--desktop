@@ -1,60 +1,10 @@
 //! Stats commands for loading Agent666 task statistics.
 //!
-//! These commands load real statistics from ~/.agent666/tasks/ directory,
-//! calculating metrics from task execution history.
+//! These commands load raw task data from ~/.agent666/tasks/ directory,
+//! which is then processed in the frontend.
 
-use serde::{Deserialize, Serialize};
-use specta::Type;
 use std::path::PathBuf;
-
-/// Today's daily statistics
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
-pub struct TodayStats {
-    pub tasks: u32,
-    pub success: u32,
-    pub errors: u32,
-    #[serde(rename = "totalTimeMs")]
-    pub total_time_ms: u32,
-}
-
-/// Global statistics across all time
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
-pub struct GlobalStats {
-    #[serde(rename = "totalTasks")]
-    pub total_tasks: u32,
-    pub completed: u32,
-    pub errors: u32,
-    #[serde(rename = "avgDurationMs")]
-    pub avg_duration_ms: u32,
-    #[serde(rename = "tokenEstimate")]
-    pub token_estimate: u32,
-    #[serde(rename = "sessionReuseRate")]
-    pub session_reuse_rate: f32,
-    #[serde(rename = "mostActiveRepo")]
-    pub most_active_repo: String,
-    #[serde(rename = "todayStats")]
-    pub today_stats: TodayStats,
-}
-
-impl Default for GlobalStats {
-    fn default() -> Self {
-        Self {
-            total_tasks: 0,
-            completed: 0,
-            errors: 0,
-            avg_duration_ms: 0,
-            token_estimate: 0,
-            session_reuse_rate: 0.0,
-            most_active_repo: String::new(),
-            today_stats: TodayStats {
-                tasks: 0,
-                success: 0,
-                errors: 0,
-                total_time_ms: 0,
-            },
-        }
-    }
-}
+use std::fs;
 
 /// Gets the path to Agent666 tasks directory
 fn get_tasks_dir() -> Result<PathBuf, String> {
@@ -62,64 +12,130 @@ fn get_tasks_dir() -> Result<PathBuf, String> {
     Ok(home_dir.join(".agent666").join("tasks"))
 }
 
-/// Load global statistics from ~/.agent666/tasks/
+/// Load raw task data from ~/.agent666/tasks/ for frontend processing
 #[tauri::command]
 #[specta::specta]
-pub async fn load_global_stats() -> Result<GlobalStats, String> {
-    log::debug!("Loading global stats from Agent666 tasks directory");
+pub async fn load_raw_tasks_data() -> Result<serde_json::Value, String> {
+    log::debug!("Loading raw tasks data from Agent666 tasks directory");
     
     let tasks_dir = get_tasks_dir()?;
     
     if !tasks_dir.exists() {
-        log::info!("Tasks directory not found, returning empty stats");
-        return Ok(GlobalStats::default());
+        log::info!("Tasks directory not found, returning empty data");
+        return Ok(serde_json::json!({
+            "index": null,
+            "tasks": []
+        }));
     }
     
-    // For MVP: Return default stats
-    // TODO: Implement actual parsing of task files and index.json
-    log::warn!("load_global_stats returning default stats (not yet fully implemented)");
-    Ok(GlobalStats::default())
+    // Read index.json
+    let index_path = tasks_dir.join("index.json");
+    let index_data = if index_path.exists() {
+        let index_content = fs::read_to_string(&index_path)
+            .map_err(|e| format!("Failed to read index.json: {}", e))?;
+        
+        Some(serde_json::from_str::<serde_json::Value>(&index_content)
+            .map_err(|e| format!("Failed to parse index.json: {}", e))?)
+    } else {
+        None
+    };
+    
+    // Read all task files
+    let mut tasks = Vec::new();
+    
+    if let Some(index) = &index_data {
+        if let Some(by_repo) = index.get("byRepo").and_then(|v| v.as_object()) {
+            for (_, repo_data) in by_repo {
+                if let Some(task_ids) = repo_data.get("taskIds").and_then(|v| v.as_array()) {
+                    for task_id in task_ids {
+                        if let Some(task_id_str) = task_id.as_str() {
+                            let task_path = tasks_dir.join(format!("{}.json", task_id_str));
+                            
+                            if task_path.exists() {
+                                if let Ok(task_content) = fs::read_to_string(&task_path) {
+                                    if let Ok(task_data) = serde_json::from_str::<serde_json::Value>(&task_content) {
+                                        tasks.push(task_data);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    let result = serde_json::json!({
+        "index": index_data,
+        "tasks": tasks
+    });
+    
+    log::info!("Returning {} tasks and index for frontend processing", tasks.len());
+    
+    Ok(result)
 }
 
-/// Load today's statistics by filtering task files by current date
+/// Load all task data from ~/.agent666/tasks/ for frontend processing
 #[tauri::command]
 #[specta::specta]
-pub async fn load_today_stats() -> Result<TodayStats, String> {
-    log::debug!("Loading today's stats from Agent666 tasks");
+pub async fn load_all_tasks_data() -> Result<serde_json::Value, String> {
+    log::debug!("Loading all tasks data from Agent666 tasks directory");
     
     let tasks_dir = get_tasks_dir()?;
     
     if !tasks_dir.exists() {
-        log::info!("Tasks directory not found, returning empty today stats");
-        return Ok(TodayStats {
-            tasks: 0,
-            success: 0,
-            errors: 0,
-            total_time_ms: 0,
-        });
+        log::info!("Tasks directory not found, returning empty data");
+        return Ok(serde_json::json!({
+            "index": null,
+            "tasks": []
+        }));
     }
     
-    // For MVP: Return empty stats
-    // TODO: Implement filtering by today's date
-    log::warn!("load_today_stats returning empty stats (not yet fully implemented)");
-    Ok(TodayStats {
-        tasks: 0,
-        success: 0,
-        errors: 0,
-        total_time_ms: 0,
-    })
-}
-
-/// Watch ~/.agent666/tasks/ folder for changes
-#[tauri::command]
-#[specta::specta]
-pub async fn watch_tasks_folder(_app: tauri::AppHandle) -> Result<(), String> {
-    log::debug!("Setting up tasks folder watcher");
+    // Read index.json
+    let index_path = tasks_dir.join("index.json");
+    let index_data = if index_path.exists() {
+        let index_content = fs::read_to_string(&index_path)
+            .map_err(|e| format!("Failed to read index.json: {}", e))?;
+        
+        Some(serde_json::from_str::<serde_json::Value>(&index_content)
+            .map_err(|e| format!("Failed to parse index.json: {}", e))?)
+    } else {
+        None
+    };
     
-    // For MVP: Just log that watching would start
-    // TODO: Implement actual file watching with notify crate
-    log::warn!("watch_tasks_folder not yet fully implemented");
-    Ok(())
+    // Read all task files (no filtering)
+    let mut all_tasks = Vec::new();
+    
+    if let Some(index) = &index_data {
+        if let Some(by_repo) = index.get("byRepo").and_then(|v| v.as_object()) {
+            for (_, repo_data) in by_repo {
+                if let Some(task_ids) = repo_data.get("taskIds").and_then(|v| v.as_array()) {
+                    for task_id in task_ids {
+                        if let Some(task_id_str) = task_id.as_str() {
+                            let task_path = tasks_dir.join(format!("{}.json", task_id_str));
+                            
+                            if task_path.exists() {
+                                if let Ok(task_content) = fs::read_to_string(&task_path) {
+                                    if let Ok(task_data) = serde_json::from_str::<serde_json::Value>(&task_content) {
+                                        all_tasks.push(task_data);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    let result = serde_json::json!({
+        "index": index_data,
+        "tasks": all_tasks
+    });
+    
+    log::info!("Successfully loaded {} tasks for frontend processing", all_tasks.len());
+    
+    Ok(result)
 }
 
 #[cfg(test)]
@@ -127,157 +143,47 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_load_global_stats_returns_error() {
-        // TDD Red: load_global_stats should return NotImplemented error
+    fn test_load_raw_tasks_data_returns_empty_when_no_tasks() {
+        // TDD Green: load_raw_tasks_data should return empty data when no tasks exist
         // This test validates the command exists and has correct signature
         
         let result = tokio::runtime::Runtime::new()
             .unwrap()
-            .block_on(load_global_stats());
+            .block_on(load_raw_tasks_data());
         
-        assert!(result.is_err());
-        assert!(result
-            .unwrap_err()
-            .contains("not yet implemented"));
+        assert!(result.is_ok());
+        let data = result.unwrap();
+        
+        // Should contain empty arrays/no data
+        assert!(data.get("index").is_some());
+        assert!(data.get("tasks").is_some());
     }
 
     #[test]
-    fn test_load_today_stats_returns_error() {
-        // TDD Red: load_today_stats should return NotImplemented error
-        let result = tokio::runtime::Runtime::new()
-            .unwrap()
-            .block_on(load_today_stats());
-        
-        assert!(result.is_err());
-        assert!(result
-            .unwrap_err()
-            .contains("not yet implemented"));
-    }
-
-    #[test]
-    fn test_global_stats_structure() {
-        // TDD Red: Validate GlobalStats can be serialized/deserialized
-        let stats = GlobalStats {
-            total_tasks: 100,
-            completed: 95,
-            errors: 5,
-            avg_duration_ms: 3000,
-            token_estimate: 1000000,
-            session_reuse_rate: 0.68,
-            most_active_repo: "test-repo".to_string(),
-            today_stats: TodayStats {
-                tasks: 10,
-                success: 9,
-                errors: 1,
-                total_time_ms: 50000,
+    fn test_raw_tasks_data_structure() {
+        // TDD Red: Validate that raw data can be serialized/deserialized
+        let test_data = serde_json::json!({
+            "index": {
+                "totalTasks": 5,
+                "byRepo": {}
             },
-        };
+            "tasks": [
+                {
+                    "taskId": "test-task-1",
+                    "result": {
+                        "status": "completed"
+                    }
+                }
+            ]
+        });
 
         // Should serialize without errors
-        let json = serde_json::to_string(&stats).expect("Serialization failed");
+        let json = serde_json::to_string(&test_data).expect("Serialization failed");
         assert!(!json.is_empty());
-
-        // Should deserialize back to original
-        let deserialized: GlobalStats =
+        
+        // Should deserialize back to original structure
+        let deserialized: serde_json::Value =
             serde_json::from_str(&json).expect("Deserialization failed");
-        assert_eq!(deserialized.total_tasks, 100);
-        assert_eq!(deserialized.completed, 95);
-        assert_eq!(deserialized.errors, 5);
-    }
-
-    #[test]
-    fn test_today_stats_structure() {
-        // TDD Red: Validate TodayStats can be serialized/deserialized
-        let stats = TodayStats {
-            tasks: 10,
-            success: 8,
-            errors: 2,
-            total_time_ms: 45000,
-        };
-
-        let json = serde_json::to_string(&stats).expect("Serialization failed");
-        assert!(!json.is_empty());
-
-        let deserialized: TodayStats =
-            serde_json::from_str(&json).expect("Deserialization failed");
-        assert_eq!(deserialized.tasks, 10);
-        assert_eq!(deserialized.success, 8);
-        assert_eq!(deserialized.errors, 2);
-    }
-
-    #[test]
-    fn test_global_stats_validation() {
-        // TDD Red: Validate stats invariants
-        let stats = GlobalStats {
-            total_tasks: 100,
-            completed: 90,
-            errors: 10,
-            avg_duration_ms: 3000,
-            token_estimate: 1000000,
-            session_reuse_rate: 0.7,
-            most_active_repo: "repo".to_string(),
-            today_stats: TodayStats {
-                tasks: 5,
-                success: 4,
-                errors: 1,
-                total_time_ms: 20000,
-            },
-        };
-
-        // Invariants that must be true
-        assert!(stats.total_tasks >= stats.completed + stats.errors);
-        assert!(stats.session_reuse_rate >= 0.0 && stats.session_reuse_rate <= 1.0);
-        assert_eq!(
-            stats.today_stats.success + stats.today_stats.errors,
-            stats.today_stats.tasks
-        );
-    }
-
-    #[test]
-    fn test_empty_stats() {
-        // TDD Red: Test edge case of no tasks
-        let stats = GlobalStats {
-            total_tasks: 0,
-            completed: 0,
-            errors: 0,
-            avg_duration_ms: 0,
-            token_estimate: 0,
-            session_reuse_rate: 0.0,
-            most_active_repo: String::new(),
-            today_stats: TodayStats {
-                tasks: 0,
-                success: 0,
-                errors: 0,
-                total_time_ms: 0,
-            },
-        };
-
-        assert_eq!(stats.total_tasks, 0);
-        assert_eq!(stats.completed, 0);
-        assert_eq!(stats.errors, 0);
-    }
-
-    #[test]
-    fn test_high_activity_stats() {
-        // TDD Red: Test with realistic large numbers
-        let stats = GlobalStats {
-            total_tasks: 15420,
-            completed: 14892,
-            errors: 528,
-            avg_duration_ms: 4250,
-            token_estimate: 125000000,
-            session_reuse_rate: 0.85,
-            most_active_repo: "large-project".to_string(),
-            today_stats: TodayStats {
-                tasks: 156,
-                success: 148,
-                errors: 8,
-                total_time_ms: 3600000,
-            },
-        };
-
-        // Should maintain consistency
-        assert!(stats.completed + stats.errors <= stats.total_tasks);
-        assert!(stats.session_reuse_rate >= 0.0 && stats.session_reuse_rate <= 1.0);
+        assert!(deserialized.is_object());
     }
 }

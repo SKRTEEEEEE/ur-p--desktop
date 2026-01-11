@@ -18,7 +18,7 @@ import { StatCard } from './StatCard'
 import { TodayStats } from './TodayStats'
 
 export interface DashboardProps {
-  stats: GlobalStats
+  stats: GlobalStats | null
   className?: string
 }
 
@@ -29,6 +29,20 @@ export const Dashboard = memo(function Dashboard({
   stats,
   className,
 }: DashboardProps) {
+  // Handle null stats case
+  if (!stats) {
+    return (
+      <div className="flex h-full w-full items-center justify-center p-6">
+        <div className="text-center">
+          <div className="mb-4 text-2xl">No statistics available</div>
+          <div className="text-muted-foreground">
+            Please ensure Agent666 CLI has generated task data in ~/.agent666/tasks/
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   const globalSuccessRate = calculateSuccessRate(stats.completed, stats.totalTasks)
 
   return (

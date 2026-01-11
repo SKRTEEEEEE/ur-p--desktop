@@ -51,4 +51,4 @@ export type {
   SubscriptionId,
 } from './types'
 
-export { USE_MOCK, MOCK_DELAY_MIN, MOCK_DELAY_MAX } from './types'
+

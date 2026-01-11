@@ -2,8 +2,8 @@ import { useCallback, useMemo, useEffect, useState } from 'react'
 import { PredictionPanel } from '@/components/predictions'
 import { CLIProxyDashboard } from '@/components/cliproxy'
 import { Dashboard } from '@/components/dashboard/Dashboard'
+import { CategorizedDashboard } from '@/components/dashboard/CategorizedDashboard'
 import { mockContext } from '@/mocks/predictions'
-import { MOCK_GLOBAL_STATS } from '@/mocks/globalStats'
 import { statsService } from '@/services/statsService'
 import { cn } from '@/lib/utils'
 import { useUIStore } from '@/store/ui-store'
@@ -37,6 +37,13 @@ export function MainWindowContent({
   
   // Repository state (for agent666 dashboard)
   const selectedRepoId = useRepositoryStore(state => state.selectedRepoId)
+  const repositories = useRepositoryStore(state => state.repositories)
+  
+  // Get selected repository data
+  const selectedRepository = useMemo(() => {
+    if (!selectedRepoId || !repositories) return null
+    return repositories.find(repo => repo.id === selectedRepoId)
+  }, [selectedRepoId, repositories])
 
   // Current app state (for navigation between ur-p, agent666, cli-proxy-api)
   const currentApp = useAppStore(state => state.currentApp)
@@ -50,10 +57,8 @@ export function MainWindowContent({
       statsService.getGlobalStats().then(stats => {
         if (stats) {
           setGlobalStats(stats)
-        } else {
-          // Fallback to mock stats if loading fails
-          setGlobalStats(MOCK_GLOBAL_STATS)
         }
+        // If loading fails, stats remains null and Dashboard will show empty state
       })
     }
   }, [currentApp])
@@ -444,8 +449,26 @@ export function MainWindowContent({
 
           // Render dashboard for agent666
           if (currentApp === 'agent666') {
-            console.log('[MainWindowContent] Rendering Dashboard for agent666')
-            return <Dashboard stats={globalStats || MOCK_GLOBAL_STATS} />
+            console.log('[MainWindowContent] Rendering CategorizedDashboard for agent666')
+            // Show loading state if stats not loaded yet
+            if (!globalStats) {
+              return (
+                <div className="flex flex-1 items-center justify-center">
+                  <div className="text-center">
+                    <div className="mb-4 text-2xl">Loading Agent666 Statistics...</div>
+                    <div className="text-muted-foreground">
+                      Fetching real data from ~/.agent666/tasks/
+                    </div>
+                  </div>
+                </div>
+              )
+            }
+            return (
+              <CategorizedDashboard 
+                stats={globalStats} 
+                selectedProject={selectedRepository?.name}
+              />
+            )
           }
 
           // Render custom content for CLI Proxy API with navigation header
