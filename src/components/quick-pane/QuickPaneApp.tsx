@@ -23,7 +23,7 @@ async function dismissQuickPane() {
  */
 // Apply theme from localStorage to document
 function applyTheme() {
-  const theme = localStorage.getItem('ui-theme') || 'system'
+  const theme = localStorage.getItem('ui-theme') || 'dark'
   const root = document.documentElement
 
   root.classList.remove('light', 'dark')

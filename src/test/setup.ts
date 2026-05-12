@@ -51,7 +51,7 @@ vi.mock('@/lib/tauri-bindings', () => ({
     sidecarPing: vi.fn().mockResolvedValue({ status: 'ok', data: 'pong' }),
     loadPreferences: vi
       .fn()
-      .mockResolvedValue({ status: 'ok', data: { theme: 'system' } }),
+      .mockResolvedValue({ status: 'ok', data: { theme: 'dark' } }),
     savePreferences: vi.fn().mockResolvedValue({ status: 'ok', data: null }),
     sendNativeNotification: vi
       .fn()

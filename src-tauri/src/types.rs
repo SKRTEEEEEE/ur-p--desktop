@@ -47,7 +47,7 @@ pub struct AppPreferences {
 impl Default for AppPreferences {
     fn default() -> Self {
         Self {
-            theme: "system".to_string(),
+            theme: "dark".to_string(),
             quick_pane_shortcut: None, // None means use default
             language: None,            // None means use system locale
             cli_proxy_enabled: false,
